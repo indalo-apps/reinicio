@@ -1,0 +1,29 @@
+{
+  "answers": {
+    "m1": "Vivo con prisa y sin proyectos míos.",
+    "m2": "Me quejo del trabajo, del tiempo libre y del móvil.",
+    "m5": "Un martes igual que hoy, con el mismo cansancio.",
+    "m9": "Soy el tipo de persona que lo deja para luego.",
+    "n3": "Me niego a una vida de piloto automático.",
+    "n4": "Estoy construyendo una vida con tiempo para dibujar.",
+    "l1": "Haber terminado dos apps.",
+    "l2": "Publicar la primera app.",
+    "l3": "- Leer media hora\n2) Salir a correr\n• Dibujar"
+  },
+  "ints": { "i0": "Evito empezar.", "i3": "Finjo que no tengo tiempo.", "w1": "Dejaría de querer parecer ocupado." },
+  "game": {
+    "antivision": "Una vida de piloto automático.",
+    "vision": "Vivir de proyectos propios.",
+    "year": "Dos apps publicadas.",
+    "month": "Terminar la primera app.",
+    "levers": ["Leer media hora", "", "Salir a correr"],
+    "constraints": "No sacrificar el sueño."
+  },
+  "log": {
+    "2026-11-28": { "done": [0, 1], "note": "Buen día." },
+    "2026-11-29": { "done": [1] },
+    "2026-11-30": { "done": [], "note": "Día difícil, sin misiones." }
+  },
+  "day": "2026-11-28",
+  "archive": []
+}
