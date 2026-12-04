@@ -1,7 +1,7 @@
 // © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 // Service worker de Reinicio: permite usarla sin conexión.
 // Al subir una versión nueva, cambia el nombre de la caché y se borra la anterior.
-const CACHE = "reinicio-1.1";
+const CACHE = "reinicio-1.2";
 const PRECACHE = ["./", "index.html", "manifest.webmanifest", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-152.png", "icon-167.png", "icon-maskable-512.png", "favicon-32.png"];
 
 self.addEventListener("install", e => {
