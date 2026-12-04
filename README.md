@@ -4,9 +4,18 @@
 
 App para hacer en el móvil el protocolo de un día de Dan Koe: las preguntas de la mañana, los avisos durante el día (que se añaden al Calendario) y la síntesis de la noche. Después, «Mi juego» (anti-visión, visión, meta a 1 año, proyecto a 1 mes, palancas diarias y restricciones) y una pantalla «Hoy» con las misiones del día, racha y nota diaria. Todo se guarda solo en el móvil.
 
+**Versión 1.1**: guardado más seguro (avisa si falla, pide protección contra borrados, recuerda la copia), modo guiado con temporizador, «Hoy» según la hora, releer la anti-visión en los avisos, mapa de círculos y anillo de misiones, palancas con identidad (reordenar, deshacer), revisión semanal y avisos del calendario a la hora local.
+
 Se publica con GitHub Pages: https://indalo-apps.github.io/reinicio/
 
 Para sacar una versión nueva: subir el número en `<meta name="app-version">` (index.html) y en `CACHE` (sw.js), y añadir sus novedades en `NOVEDADES`. Los móviles que la tengan abierta se actualizan solos, sin cortar nada que se esté escribiendo.
+
+## Pruebas
+```
+npm i playwright axe-core
+node tests/prueba.js
+```
+Sirve la carpeta en local y comprueba guardado, migración desde la 1.0, palancas, avisos `.ics`, sin conexión y accesibilidad (axe, claro y oscuro).
 
 ## Autores
 Carlos Moreno Otto.

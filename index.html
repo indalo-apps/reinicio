@@ -9,7 +9,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-version" content="1.0">
+<meta name="app-version" content="1.1">
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e0e10" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -42,14 +42,14 @@
 :root{
   --bg:#f6f3ec; --card:#ffffff; --card2:#f1ece2; --line:#ddd5c5; --text:#1d1b17; --muted:#5f5a50;
   --accent:#e8c26b; --accent-ink:#7a5810; --accent-soft:#f6ead0; --ok:#2c6b5b; --danger:#a63b2b;
-  --btn-ink:#1a1405; --nav:rgba(246,243,236,.94); --shadow:0 1px 2px rgba(0,0,0,.05);
+  --btn-ink:#1a1405; --nav:rgba(246,243,236,.94); --shadow:0 1px 2px rgba(0,0,0,.05); --wb:#a63b2b; --wi:#ffffff;
   --r:16px; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
   color-scheme:light;
 }
 :root[data-theme="dark"]{
   --bg:#0e0e10; --card:#17171b; --card2:#202027; --line:#34343d; --text:#ececef; --muted:#a8a8b3;
   --accent:#e8c26b; --accent-ink:#e8c26b; --accent-soft:#2a2414; --ok:#8cc4b3; --danger:#ef9284;
-  --nav:rgba(14,14,16,.92); --shadow:none; color-scheme:dark;
+  --nav:rgba(14,14,16,.92); --shadow:none; --wb:#ef9284; --wi:#2a0d08; color-scheme:dark;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{font-size:calc(16px * var(--fs,1))}
@@ -66,10 +66,11 @@ h3{font-size:1rem;margin:0 0 6px}
 .qn{color:var(--accent-ink);font-weight:700;margin-right:6px}
 .hint{color:var(--muted);font-size:.85rem;margin:0 0 10px}
 textarea,input[type=text],input[type=date]{width:100%;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:max(16px,1rem);min-height:44px}
-textarea{min-height:96px;resize:vertical}
+textarea{min-height:96px;resize:none;max-height:60vh;overflow-y:auto}
 textarea:focus-visible,input:focus-visible{outline:2px solid var(--accent-ink);outline-offset:1px;border-color:var(--accent-ink)}
 :focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
 .saved{font-size:.75rem;color:var(--ok);min-height:18px;margin-top:4px;visibility:hidden}
+.saved.bad{color:var(--danger);font-weight:700}
 .saved.on{visibility:visible}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:11px 16px;min-height:44px;font:600 .95rem/1.2 inherit;font-family:inherit;cursor:pointer;background:var(--card2);color:var(--text);border:1px solid var(--line);text-decoration:none}
 .btn.primary{background:var(--accent);color:var(--btn-ink);border-color:#c9a24b}
@@ -109,7 +110,7 @@ nav.tabs button[aria-current="page"] span{text-decoration:underline;text-underli
 .quest[aria-checked="true"] .qt{color:var(--muted);text-decoration:line-through}
 .week{display:flex;gap:6px;margin-top:10px;align-items:flex-end}
 .week div{flex:1;text-align:center;font-size:.7rem;color:var(--muted)}
-.week .col{height:44px;display:flex;align-items:flex-end;background:var(--card2);border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.week .col{height:64px;display:flex;align-items:flex-end;background:var(--card2);border-radius:8px;overflow:hidden;border:1px solid var(--line)}
 .week .col i{display:block;width:100%;background:var(--accent)}
 .week b{display:block;font-size:.7rem;color:var(--text);margin-top:2px}
 .stat{font:700 1.9rem/1 "New York",Georgia,serif;color:var(--accent-ink)}
@@ -119,11 +120,14 @@ nav.tabs button[aria-current="page"] span{text-decoration:underline;text-underli
 h2.h3{font:700 1rem/1.3 inherit;font-family:inherit;margin:0 0 6px}
 .g .what{color:var(--muted);font-size:.82rem;margin:0 0 8px}
 .lever{display:flex;gap:8px;margin-bottom:8px}
-.lever input{flex:1}
+.lever input{flex:1;min-width:0}
+.lever .x:disabled{opacity:.4}
 .x{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:10px;min-width:44px;min-height:44px;font-size:1.1rem;cursor:pointer}
 .empty-state{text-align:center;padding:28px 16px}
-.toast{position:fixed;left:50%;bottom:calc(92px + var(--safe-b));transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:.9rem;opacity:0;transition:.25s;pointer-events:none;z-index:40;max-width:90vw;text-align:center}
-.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast{position:fixed;left:50%;bottom:calc(92px + var(--safe-b));transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:.9rem;opacity:0;visibility:hidden;transition:opacity .25s,transform .25s,visibility .25s;pointer-events:none;z-index:40;max-width:90vw;text-align:center}
+.toast.on{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
+.toast.act.on{pointer-events:auto}
+.toast-act{background:transparent;border:1px solid currentColor;color:inherit;border-radius:8px;min-height:44px;min-width:44px;padding:0 12px;font:700 .9rem/1 inherit;font-family:inherit;margin-left:8px;cursor:pointer}
 .foot{color:var(--muted);font-size:.75rem;text-align:center;margin-top:28px}
 a{color:var(--accent-ink)}
 .sep{height:1px;background:var(--line);margin:16px 0}
@@ -134,12 +138,10 @@ a{color:var(--accent-ink)}
 .about{display:flex;gap:12px;align-items:center;margin-bottom:10px}
 .about img{border-radius:12px}
 /* Aviso amarillo de instalar */
-.install-banner{display:flex;gap:12px;align-items:center;background:#ffe27a;color:#2a2000;border:1px solid #d9b842;border-radius:var(--r);padding:12px;margin:12px 0}
+.install-banner{display:flex;gap:12px;align-items:center;background:var(--accent-soft);color:var(--text);border:1px solid var(--accent);border-left-width:5px;border-radius:var(--r);padding:12px;margin:12px 0}
 .install-banner img{width:40px;height:40px;border-radius:9px;flex:none}
 .install-banner div{flex:1;font-size:.85rem;line-height:1.35}
 .install-banner b{display:block;font-size:.95rem}
-.install-banner .btn{background:#2a2000;color:#ffe27a;border-color:#2a2000;flex:none}
-.install-banner .x{background:transparent;border-color:#c9a535;color:#2a2000}
 /* Hojas (ventanas) */
 #sheet[hidden]{display:none}
 .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30;display:flex;align-items:flex-end;justify-content:center}
@@ -159,10 +161,45 @@ a{color:var(--accent-ink)}
 @keyframes up{from{transform:translateY(30px)}to{transform:none}}
 @media (prefers-reduced-motion: reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* 1.1 */
+.link{background:none;border:0;color:var(--accent-ink);text-decoration:underline;font:inherit;font-size:.85rem;font-weight:600;min-height:44px;padding:0 6px;cursor:pointer}
+.gtop{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.85rem;color:var(--muted);font-weight:600;margin-top:12px}
+.timer{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.tchip{font:700 1.2rem/1 ui-monospace,"SF Mono",Menlo,monospace;color:var(--accent-ink);min-width:78px}
+.gnav{margin-top:6px}.gnav .btn{flex:1 1 120px}
+.next{border:2px solid var(--accent-ink);background:var(--accent-soft)}
+.steps .pill{margin:0 4px 0 0}
+.recap summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.rtext{white-space:pre-wrap;margin:0}
+.ringcard{display:flex;gap:18px;align-items:center}
+.ring{width:112px;height:112px;flex:none}
+.rg-d{fill:none;stroke:var(--line);stroke-width:1.5}
+.rg-b{fill:none;stroke:var(--line);stroke-width:8}
+.rg-p{fill:none;stroke:var(--accent-ink);stroke-width:8;stroke-linecap:round}
+.rg-t{font:700 22px "New York",Georgia,serif;fill:var(--text)}
+.rings{display:block;margin:4px auto;width:min(100%,240px);height:auto}
+.gr-on{stroke:var(--accent-ink);stroke-width:4}
+.gr-off{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 4}
+.gr-n{fill:var(--card);stroke:var(--line)}
+.gr-t{font:700 9px -apple-system,"Segoe UI",sans-serif;fill:var(--text)}
+.gl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 0}
+.gbtn{min-height:48px;text-align:left;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font:600 .85rem/1.25 inherit;font-family:inherit;cursor:pointer}
+.gbtn .gst{display:block;font-size:.75rem;font-weight:500;color:var(--muted)}
+.g{scroll-margin-top:12px}
+.week .hoy{border:2px solid var(--accent-ink)}
+.week .hoy-d b{font-size:.85rem}
+.week b{font-size:.8rem}
+#app.vin{animation:fade .2s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#aviso-guardado{position:fixed;top:0;left:0;right:0;z-index:45;background:var(--wb);color:var(--wi);display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:calc(8px + var(--safe-t)) 12px 8px;font-size:.9rem;font-weight:600;text-align:center}
+#aviso-guardado[hidden]{display:none}
+body.warn{padding-top:calc(76px + var(--safe-t))}
+.rv label{display:block;margin-top:12px}
 </style>
 </head>
 <body>
 <div id="barra-act" hidden role="status">Actualizando a la versión nueva…</div>
+<div id="aviso-guardado" role="alert" hidden><span>⚠ No se está guardando nada en este móvil.</span><button class="btn" id="exp-w">Descargar copia ahora</button></div>
 <main id="app" tabindex="-1"></main>
 <nav class="tabs" id="tabs" aria-label="Secciones"></nav>
 <div id="sheet" hidden></div>
@@ -173,6 +210,7 @@ a{color:var(--accent-ink)}
 /* ===================== VERSIÓN Y NOVEDADES ===================== */
 const VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||"dev";
 const NOVEDADES=[
+  ["1.1",["💾 Guardado más seguro: avisa si el móvil no puede guardar, pide protección contra borrados y te recuerda hacer una copia","🧭 Preguntas una por una (modo guiado), con temporizador opcional; «Hoy» te dice qué toca según la hora","📖 En los avisos del día puedes releer tu anti-visión y tu visión","🎯 «Mi juego» es ahora un mapa de círculos concéntricos y «Hoy» tiene un anillo de misiones","↕️ Palancas con identidad propia: reordénalas, quítalas con «Deshacer» y no se pierde el historial","🗓️ Revisión semanal y avisos del calendario a la hora local, estés donde estés","⚡ Abre más rápido sin conexión"]],
   ["1.0",["🌅 El protocolo de un día: 14 preguntas de la mañana, 6 avisos durante el día y la síntesis de la noche","📅 Los avisos se añaden al Calendario del móvil con la pregunta dentro","🎯 «Mi juego»: anti-visión, visión, misión del año, jefe del mes, palancas diarias y reglas","☀️ «Hoy»: tus misiones del día, racha, últimos 7 días y nota diaria","💾 Todo se guarda solo en tu móvil; copia de seguridad y exportación en texto"]],
 ];
 const DISCLAIMER="Esta app es una ayuda para hacer el ejercicio de reflexión y puede contener errores u omisiones. En caso de duda, la fuente fiable es el artículo original de Dan Koe citado arriba. No es un tratamiento ni sustituye la ayuda de un profesional de la salud mental.";
@@ -234,13 +272,41 @@ const MQ=MORNING.flatMap(b=>b.qs.map(q=>q[0])), NQ=NIGHT.flatMap(b=>b.qs.map(q=>
 
 /* ===================== ESTADO ===================== */
 const KEY="reinicio.v1";
-const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const blank=()=>({answers:{},ints:{},game:{antivision:"",vision:"",year:"",month:"",levers:[],constraints:""},log:{},day:"",archive:[]});
-let S=Object.assign(blank(),store.get(KEY,{}));
-let ui=Object.assign({tab:"hoy",step:"manana"},store.get(KEY+".ui",{}));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const SCHEMA=2;
+const uid=()=>"l"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const DAYRE=/^\d{4}-\d\d-\d\d$/;
+const isObj=o=>!!o&&typeof o==="object"&&!Array.isArray(o);
+const str=v=>typeof v==="string"?v:"";
+const strMap=o=>{const r={};if(isObj(o))for(const k in o)if(typeof o[k]==="string")r[k]=o[k];return r};
+const blank=()=>({schema:SCHEMA,answers:{},ints:{},game:{antivision:"",vision:"",year:"",month:"",levers:[],constraints:""},log:{},day:"",archive:[],reviews:[]});
+// Valida y migra cualquier copia (v1: palancas como texto y misiones por posición; v2: palancas con id)
+function normalize(o){
+  const b=blank();if(!isObj(o))return b;
+  b.answers=strMap(o.answers);b.ints=strMap(o.ints);b.day=DAYRE.test(str(o.day))?o.day:"";
+  const g=isObj(o.game)?o.game:{};
+  ["antivision","vision","year","month","constraints"].forEach(k=>{b.game[k]=str(g[k])});
+  const lv=Array.isArray(g.levers)?g.levers:[];
+  const items=lv.map(x=>typeof x==="string"?{id:uid(),t:x}:(isObj(x)?{id:str(x.id)||uid(),t:str(x.t)}:null)).filter(Boolean);
+  b.game.levers=items;
+  const v1=!(o.schema>=2);
+  const porPos=v1?items.filter(x=>x.t.trim()):items;
+  if(isObj(o.log))for(const d in o.log){const L=o.log[d];if(!isObj(L)||!DAYRE.test(d))continue;
+    const done=(Array.isArray(L.done)?L.done:[]).map(x=>typeof x==="number"?(porPos[x]&&porPos[x].id):(typeof x==="string"?x:null)).filter(Boolean);
+    b.log[d]={done:[...new Set(done)],note:str(L.note)};if(Number.isFinite(L.n))b.log[d].n=L.n}
+  b.archive=(Array.isArray(o.archive)?o.archive:[]).filter(isObj).map(a=>({date:str(a.date),answers:strMap(a.answers),ints:strMap(a.ints)}));
+  b.reviews=(Array.isArray(o.reviews)?o.reviews:[]).filter(isObj).map(r=>({date:str(r.date),a1:str(r.a1),a2:str(r.a2),a3:str(r.a3)}));
+  return b;
+}
+let S=normalize(store.get(KEY,{}));
+let ui=Object.assign({tab:"hoy",step:"manana",gi:0},store.get(KEY+".ui",{}));
 let PREF=Object.assign({theme:"auto",fs:"m"},store.get(KEY+".pref",{}));
-const save=()=>{store.set(KEY,S);store.set(KEY+".ui",ui)};
+let saveOk=true;
+function avisoGuardado(){const a=document.getElementById("aviso-guardado");if(a)a.hidden=saveOk;document.body.classList.toggle("warn",!saveOk)}
+const save=()=>{const ok=store.set(KEY,S)&&store.set(KEY+".ui",ui);if(ok!==saveOk){saveOk=ok;avisoGuardado()}return ok};
 const savePref=()=>store.set(KEY+".pref",PREF);
+if(!PREF.since){PREF.since=Date.now();savePref()}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
 const $=s=>document.querySelector(s);
 const esc=s=>(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -248,7 +314,10 @@ const keyOf=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+St
 const today=()=>keyOf(new Date());
 const filled=ids=>ids.filter(id=>(S.answers[id]||"").trim()).length;
 const fmtDate=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"})};
-function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("on"),2400)}
+function toast(msg,act){const t=$("#toast");t.textContent=msg;t.classList.remove("act");
+  if(act){const b=document.createElement("button");b.className="toast-act";b.textContent=act.label;b.addEventListener("click",()=>{t.classList.remove("on");act.fn()});t.append(b);t.classList.add("act")}
+  t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("on"),act?6000:2400)}
+function autosize(t){t.style.height="auto";t.style.height=(t.scrollHeight+2)+"px"}
 function verCmp(a,b){const x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0}
 
 /* ===================== APARIENCIA ===================== */
@@ -276,75 +345,144 @@ function renderTabs(){
 }
 
 /* ===================== VISTAS ===================== */
-function qCard(id,n,q,hint){
+const levActivas=()=>S.game.levers.filter(x=>x.t.trim());
+const hora=()=>new Date().getHours();
+const pasoAhora=()=>hora()<11?"manana":hora()<21?"dia":"noche";
+function curInterrupt(){const nowM=new Date().getHours()*60+new Date().getMinutes();let cur=-1;INTERRUPTS.forEach((it,i)=>{const [hh,mm]=it[0].split(":").map(Number);if(nowM>=hh*60+mm)cur=i});return cur}
+const flat=blocks=>{let n=0;const r=[];blocks.forEach(b=>b.qs.forEach((q,qi)=>{n++;r.push({b,first:qi===0,n,q})}));return r};
+function primeraSinResponder(blocks){const ids=blocks.flatMap(b=>b.qs.map(q=>q[0]));const i=ids.findIndex(id=>!(S.answers[id]||"").trim());return i<0?0:i}
+const walkText=t=>{const id=(S.answers.m9||"").trim().replace(/\s+/g," ");return id?t.replace("[la identidad de la pregunta 9]","«"+(id.length>90?id.slice(0,87)+"…":id)+"»"):t};
+const RECAP=[["m2","Mis quejas de siempre"],["m5","Mi martes dentro de 5 años (anti-visión)"],["m9","La identidad a la que tendría que renunciar"],["m12","Mi martes dentro de 3 años (visión)"],["m13","Mi frase de identidad"]];
+function recapHTML(){
+  const r=RECAP.filter(([id])=>(S.answers[id]||"").trim());
+  if(!r.length)return `<p class="hint">Cuando respondas la mañana, aquí podrás releer tu anti-visión y tu visión durante el día.</p>`;
+  return `<details class="card recap"><summary>Releer mi anti-visión y mi visión</summary>${r.map(([id,l])=>`<div class="lbl" style="margin-top:12px">${l}</div><p class="rtext">${esc(S.answers[id])}</p>`).join("")}</details>`;
+}
+// Temporizador de la mañana (no se guarda; sobrevive a cambiar de pestaña)
+let timerEnd=0;
+const fmtT=()=>{const s=Math.max(0,Math.round((timerEnd-Date.now())/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+function timerInner(){return timerEnd?`<span class="tchip" id="tchip">⏱ ${fmtT()}</span><button class="btn" data-timer="0">Parar</button>`:`<span class="hint" style="margin:0">Temporizador opcional:</span><button class="btn" data-timer="15">15 min</button><button class="btn" data-timer="30">30 min</button>`}
+setInterval(()=>{if(!timerEnd)return;
+  if(Date.now()>=timerEnd){timerEnd=0;const bx=$("#timerBox");if(bx)bx.innerHTML=timerInner();toast("Se acabó el tiempo. Termina lo que estás escribiendo.");navigator.vibrate&&navigator.vibrate([200,100,200]);return}
+  const c=$("#tchip");if(c)c.textContent="⏱ "+fmtT()},1000);
+
+function qCard(id,n,q,hint,big){
   return `<div class="card"><p class="q" id="q-${id}"><span class="qn">${n}.</span>${esc(q)}</p>${hint?`<p class="hint" id="h-${id}">${esc(hint)}</p>`:""}
-  <textarea data-a="${id}" aria-labelledby="q-${id}" ${hint?`aria-describedby="h-${id}"`:""} placeholder="Escribe aquí…">${esc(S.answers[id])}</textarea><div class="saved" data-s="${id}" aria-hidden="true">✓ Guardado</div></div>`;
+  <textarea data-a="${id}" aria-labelledby="q-${id}" ${hint?`aria-describedby="h-${id}"`:""} ${big?'style="min-height:170px"':""} placeholder="Escribe aquí…">${esc(S.answers[id])}</textarea><div class="saved" data-s="${id}" aria-hidden="true">✓ Guardado</div></div>`;
+}
+function guiadoHTML(blocks,lastLabel){
+  const L=flat(blocks),i=Math.max(0,Math.min(ui.gi||0,L.length-1)),it=L[i],last=i===L.length-1;
+  return `<div class="gtop"><span>Pregunta ${i+1} de ${L.length}</span><button class="link" data-guided="0">Ver todas a la vez</button></div>
+  <div class="bar" aria-hidden="true"><i style="width:${Math.round((i+1)/L.length*100)}%"></i></div>
+  <h2 class="block-title" style="margin-top:16px">${it.b.title}</h2>${it.first?`<p class="hint">${it.b.intro}</p>`:""}
+  ${qCard(it.q[0],it.n,it.q[1],it.q[2],true)}
+  <div class="row gnav"><button class="btn" data-gnav="-1" ${i===0?"disabled":""}>← Anterior</button><button class="btn primary" data-gnav="1">${last?lastLabel:"Siguiente →"}</button></div>`;
 }
 function vProtocolo(){
-  const mN=filled(MQ),nN=filled(NQ),iN=INTERRUPTS.filter((_,i)=>(S.ints["i"+i]||"").trim()).length;
+  const mN=filled(MQ),nN=filled(NQ),iN=INTERRUPTS.filter((_,i)=>(S.ints["i"+i]||"").trim()).length,ahora=pasoAhora();
   const steps=[["manana","Mañana",mN,MQ.length],["dia","Durante el día",iN,6],["noche","Noche",nN,NQ.length]];
   let h=`<div class="kicker">Protocolo de un día</div><h1>Arregla tu vida en un día</h1>
   <p class="sub">Basado en «How to fix your entire life in 1 day», de Dan Koe. Bolígrafo, papel —o esta app— y mente abierta.</p>
-  <div class="steps" role="group" aria-label="Partes del día">${steps.map(([k,l,c,t])=>`<button data-step="${k}" ${ui.step===k?'aria-current="step"':""}><b>${l}</b>${c}/${t}<span class="sr"> respondidas</span><div class="bar" aria-hidden="true"><i style="width:${Math.round(c/t*100)}%"></i></div></button>`).join("")}</div>`;
+  <div class="steps" role="group" aria-label="Partes del día">${steps.map(([k,l,c,t])=>`<button data-step="${k}" ${ui.step===k?'aria-current="step"':""}><b>${l}</b>${ahora===k?'<span class="pill">AHORA</span>':""}${c}/${t}<span class="sr"> respondidas</span><div class="bar" aria-hidden="true"><i style="width:${Math.round(c/t*100)}%"></i></div></button>`).join("")}</div>`;
+  const guiado=ui.guided!==false;
   if(ui.step==="manana"){
-    h+=`<p class="intro" style="margin-top:16px">Excavación psicológica: de 15 a 30 minutos, a primera hora. No le pases esta reflexión a una IA; rompe el limitador de tu propia cabeza.</p>`;
-    let n=0;MORNING.forEach(b=>{h+=`<h2 class="block-title">${b.title}</h2><p class="hint">${b.intro}</p>`;b.qs.forEach(q=>{n++;h+=qCard(q[0],n,q[1],q[2])})});
-    h+=`<button class="btn primary block" data-step="dia" style="margin-top:12px">Siguiente: durante el día →</button>`;
+    h+=`<p class="intro" style="margin-top:16px">Excavación psicológica: de 15 a 30 minutos, a primera hora. No le pases esta reflexión a una IA; rompe el limitador de tu propia cabeza.</p><div class="timer" id="timerBox">${timerInner()}</div>`;
+    if(guiado)h+=guiadoHTML(MORNING,"Siguiente: durante el día →");
+    else{h+=`<div class="gtop"><span></span><button class="link" data-guided="1">Modo guiado (una a una)</button></div>`;
+      let n=0;MORNING.forEach(b=>{h+=`<h2 class="block-title">${b.title}</h2><p class="hint">${b.intro}</p>`;b.qs.forEach(q=>{n++;h+=qCard(q[0],n,q[1],q[2])})});
+      h+=`<button class="btn primary block" data-step="dia" style="margin-top:12px">Siguiente: durante el día →</button>`}
   }else if(ui.step==="dia"){
-    const isDay=S.day===today(),nowM=new Date().getHours()*60+new Date().getMinutes();
-    let cur=-1;INTERRUPTS.forEach((it,i)=>{const [hh,mm]=it[0].split(":").map(Number);if(nowM>=hh*60+mm)cur=i});
-    h+=`<p class="intro" style="margin-top:16px">Rompe el piloto automático. Contempla durante todo el día lo que escribiste por la mañana. Cuando salte cada aviso, para y responde aunque sea una línea.</p>
-    <div class="card"><h2 class="h3" id="ics-t">Avisos en tu calendario</h2><p class="hint">Crea los 6 avisos, con la pregunta dentro, para el día que elijas. En el iPhone se abre Calendario y los añades con un toque.</p>
+    const isDay=S.day===today(),cur=curInterrupt();
+    h+=`<p class="intro" style="margin-top:16px">Rompe el piloto automático. Contempla durante todo el día lo que escribiste por la mañana. Cuando salte cada aviso, para y responde aunque sea una línea.</p>${recapHTML()}
+    <div class="card"><h2 class="h3" id="ics-t">Avisos en tu calendario</h2><p class="hint">Crea los 6 avisos, con la pregunta dentro, para el día que elijas. En el iPhone se abre Calendario y los añades con un toque. Salen a la hora de tu móvil.</p>
     <div class="row"><label class="sr" for="icsDate">Día del protocolo</label><input type="date" id="icsDate" value="${S.day||today()}"><button class="btn primary" id="icsBtn">Añadir avisos al calendario</button></div></div>`;
     INTERRUPTS.forEach((it,i)=>{const id="i"+i,now=isDay&&i===cur;
       h+=`<div class="card ${now?"now":""}"><div class="int"><div class="time" aria-hidden="true">${it[0]}</div><div style="flex:1"><p class="q" id="q-${id}"><span class="sr">A las ${it[0]}: </span>${esc(it[1])}${now?'<span class="pill">AHORA</span>':""}</p>
       <textarea data-i="${id}" aria-labelledby="q-${id}" placeholder="Lo que te viene…" style="min-height:70px">${esc(S.ints[id])}</textarea><div class="saved" data-s="${id}" aria-hidden="true">✓ Guardado</div></div></div></div>`});
     h+=`<h2 class="block-title">Para paseos, trayectos o ratos tumbado</h2>`;
-    WALKS.forEach(w=>{h+=`<div class="card"><p class="q" id="q-${w[0]}">${esc(w[1])}</p><textarea data-i="${w[0]}" aria-labelledby="q-${w[0]}" placeholder="…" style="min-height:70px">${esc(S.ints[w[0]])}</textarea><div class="saved" data-s="${w[0]}" aria-hidden="true">✓ Guardado</div></div>`});
+    WALKS.forEach(w=>{h+=`<div class="card"><p class="q" id="q-${w[0]}">${esc(walkText(w[1]))}</p><textarea data-i="${w[0]}" aria-labelledby="q-${w[0]}" placeholder="…" style="min-height:70px">${esc(S.ints[w[0]])}</textarea><div class="saved" data-s="${w[0]}" aria-hidden="true">✓ Guardado</div></div>`});
     h+=`<button class="btn primary block" data-step="noche" style="margin-top:12px">Siguiente: la noche →</button>`;
   }else{
     h+=`<p class="intro" style="margin-top:16px">Sintetiza lo descubierto en una dirección que empezarás a seguir mañana.</p>`;
-    let n=0;NIGHT.forEach(b=>{h+=`<h2 class="block-title">${b.title}</h2><p class="hint">${b.intro}</p>`;b.qs.forEach(q=>{n++;h+=qCard(q[0],n,q[1],q[2])})});
-    h+=`<div class="card"><h3>Cierra el día</h3><p class="hint">Vuelca tus frases y lentes en «Mi juego». Lo que ya hayas escrito allí no se sobrescribe.</p><button class="btn primary block" id="toGame">Crear mi juego →</button></div>`;
+    if(guiado)h+=guiadoHTML(NIGHT,"Crear mi juego →");
+    else{h+=`<div class="gtop"><span></span><button class="link" data-guided="1">Modo guiado (una a una)</button></div>`;
+      let n=0;NIGHT.forEach(b=>{h+=`<h2 class="block-title">${b.title}</h2><p class="hint">${b.intro}</p>`;b.qs.forEach(q=>{n++;h+=qCard(q[0],n,q[1],q[2])})});
+      h+=`<div class="card"><h3>Cierra el día</h3><p class="hint">Vuelca tus frases y lentes en «Mi juego». Lo que ya hayas escrito allí no se sobrescribe.</p><button class="btn primary block" id="toGame">Crear mi juego →</button></div>`}
   }
   return h;
 }
-function streakDays(lev){
+function streakDays(){
   let n=0;for(let k=0;k<400;k++){const d=new Date();d.setDate(d.getDate()-k);const L=S.log[keyOf(d)];
     if(L&&L.done&&L.done.length)n++;else if(k===0)continue;else break}
   return n;
 }
+// Qué toca ahora según la hora y lo ya respondido
+function proximoPaso(){
+  const mN=filled(MQ),nN=filled(NQ),h=hora(),cur=curInterrupt(),activo=S.day===today(),g=S.game;
+  const hayJuego=!!(g.vision||g.antivision||levActivas().length);
+  if(mN>=MQ.length&&nN>=NQ.length)return null;
+  if(hayJuego&&!activo)return null;
+  if(h<21&&mN<MQ.length)return {t:mN?"Sigue con la mañana":"Empieza por la mañana",x:`${mN}/${MQ.length} preguntas respondidas. De 15 a 30 minutos, sin prisa.`,b:mN?"Seguir":"Empezar",step:"manana"};
+  if(h<21&&activo&&cur>=0)return {t:`Aviso de las ${INTERRUPTS[cur][0]}`,x:INTERRUPTS[cur][1],b:"Responder",step:"dia",focus:"i"+cur};
+  if(h<21)return {t:"Durante el día",x:"Tu mañana está hecha. Responde a los avisos según vayan saltando.",b:"Ver los avisos",step:"dia"};
+  if(nN<NQ.length)return {t:"Es hora de la síntesis",x:`${nN}/${NQ.length} respuestas de la noche.`,b:nN?"Seguir con la noche":"Ir a la noche",step:"noche"};
+  return null;
+}
+const pasoBtn=p=>`<button class="btn primary block" data-go="protocolo" data-gostep="${p.step}"${p.focus?` data-gofocus="${p.focus}"`:""}>${p.b}</button>`;
+const pasoCard=p=>`<div class="card next"><div class="lbl">Ahora toca</div><h2 class="h3">${esc(p.t)}</h2><p class="hint">${esc(p.x)}</p>${pasoBtn(p)}</div>`;
+function copiaHTML(){
+  if(!(filled([...MQ,...NQ])||S.game.vision||S.game.antivision))return "";
+  const t=Date.now(),last=PREF.lastBackup||0;
+  if(t-(last||PREF.since||t)<(last?7:2)*864e5||(PREF.snooze||0)>t)return "";
+  return `<div class="card"><h2 class="h3">Haz una copia de seguridad</h2><p class="hint">${last?"Hace más de una semana que no la haces.":"Todavía no has hecho ninguna."} Todo vive solo en este móvil.</p><div class="row"><button class="btn primary" id="exp">Descargar copia</button><button class="btn" id="bk-later">Más tarde</button></div></div>`;
+}
+function ringSVG(done,total){
+  const r=40,c=2*Math.PI*r,p=total?Math.min(1,done/total):0;
+  return `<svg class="ring" viewBox="0 0 100 100" role="img" aria-label="${done} de ${total} misiones hechas hoy"><circle cx="50" cy="50" r="48" class="rg-d"/><circle cx="50" cy="50" r="30" class="rg-d"/><circle cx="50" cy="50" r="${r}" class="rg-b"/><circle cx="50" cy="50" r="${r}" class="rg-p" stroke-dasharray="${(c*p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="57" text-anchor="middle" class="rg-t">${done}/${total}</text></svg>`;
+}
 function vHoy(){
-  const g=S.game,d=today(),log=S.log[d]||{done:[]},lev=(g.levers||[]).filter(x=>x.trim());
-  const banner=installBannerHTML();
+  const g=S.game,d=today(),log=S.log[d]||{done:[]},lev=levActivas();
+  const banner=installBannerHTML(),p=proximoPaso();
   if(!g.vision&&!g.antivision&&!lev.length){
     const started=filled([...MQ,...NQ])>0;
+    const q=p||(started?{t:"Crea tu juego",x:"Ya tienes las respuestas. Falta volcarlas en «Mi juego».",b:"Ir a la noche",step:"noche"}:{t:"Empieza el protocolo",x:"Unos 15 minutos por la mañana para empezar.",b:"Empezar el protocolo",step:"manana"});
     return `<div class="kicker">${fmtDate(d)}</div><h1>Empieza por el principio</h1>${banner}
     <div class="card empty-state"><p style="font-size:2.2rem;margin:0;color:var(--accent-ink)" aria-hidden="true">◎</p><p>Todavía no tienes tu juego. Haz el protocolo de un día: preguntas por la mañana, avisos durante el día y síntesis por la noche.</p>
-    <button class="btn primary block" data-go="protocolo">${started?"Seguir con el protocolo":"Empezar el protocolo"}</button></div>`;
+    <p class="q">${esc(q.t)}</p><p class="hint">${esc(q.x)}</p>${pasoBtn(q)}</div>`;
   }
-  const done=lev.filter((_,i)=>log.done.includes(i)).length,streak=streakDays(lev);
-  let week="";for(let k=6;k>=0;k--){const dd=new Date();dd.setDate(dd.getDate()-k);const L=S.log[keyOf(dd)];const c=L&&L.done?L.done.length:0;const r=lev.length?Math.min(1,c/lev.length):0;
-    week+=`<div><span class="col"><i style="height:${Math.round(r*100)}%"></i></span>${"DLMXJVS"[dd.getDay()]}<b>${c}</b></div>`}
-  return `<div class="kicker">${fmtDate(d)}</div><h1>Hoy</h1>${banner}
+  const done=lev.filter(x=>log.done.includes(x.id)).length,streak=streakDays();
+  let week="";for(let k=6;k>=0;k--){const dd=new Date();dd.setDate(dd.getDate()-k);const L=S.log[keyOf(dd)];const c=L&&L.done?L.done.length:0;const base=Math.max((L&&L.n)||lev.length||1,c);const r=Math.min(1,c/base);
+    week+=`<div class="${k===0?"hoy-d":""}"><span class="col${k===0?" hoy":""}"><i style="height:${Math.round(r*100)}%"></i></span>${"DLMXJVS"[dd.getDay()]}<b>${c}</b></div>`}
+  const lastRev=S.reviews.length?S.reviews[S.reviews.length-1].date:"";
+  const toca=!lastRev||Math.floor((Date.now()-new Date(lastRev+"T00:00").getTime())/864e5)>=7;
+  return `<div class="kicker">${fmtDate(d)}</div><h1>Hoy</h1>${banner}${p?pasoCard(p):""}${copiaHTML()}
   <div class="card anti"><div class="lbl">✕ Me niego a esto</div><p class="motto ${g.antivision?"":"empty"}">${esc(g.antivision)||"Escribe tu anti-visión en «Mi juego»"}</p></div>
   <div class="card vis"><div class="lbl">→ Estoy construyendo esto</div><p class="motto ${g.vision?"":"empty"}">${esc(g.vision)||"Escribe tu visión en «Mi juego»"}</p></div>
   ${g.month?`<div class="card"><div class="lbl">Jefe del mes</div><p style="margin:0">${esc(g.month)}</p></div>`:""}
   <h2>Misiones de hoy</h2>
-  <div class="card" style="padding-top:4px;padding-bottom:4px">${lev.length?lev.map((t,i)=>{const on=log.done.includes(i);return `<button class="quest" role="checkbox" aria-checked="${on}" data-q="${i}"><span class="chk" aria-hidden="true"></span><span class="qt">${esc(t)}</span></button>`}).join(""):`<p class="hint" style="margin:12px 0">Añade tus palancas diarias en «Mi juego».</p>`}</div>
-  <div class="row"><div class="card" style="margin:0"><div class="lbl">Hoy</div><div class="stat">${done}/${lev.length}</div></div><div class="card" style="margin:0"><div class="lbl">Racha</div><div class="stat">${streak} ${streak===1?"día":"días"}</div></div></div>
+  <div class="card" style="padding-top:4px;padding-bottom:4px">${lev.length?lev.map(x=>{const on=log.done.includes(x.id);return `<button class="quest" role="checkbox" aria-checked="${on}" data-q="${x.id}"><span class="chk" aria-hidden="true"></span><span class="qt">${esc(x.t)}</span></button>`}).join(""):`<p class="hint" style="margin:12px 0">Añade tus palancas diarias en «Mi juego».</p>`}</div>
+  <div class="card ringcard">${ringSVG(done,lev.length)}<div><div class="lbl">Misiones de hoy</div><div class="stat">${done}/${lev.length}</div><div class="lbl" style="margin-top:10px">Racha</div><div class="stat">${streak} ${streak===1?"día":"días"}</div></div></div>
   <div class="card"><div class="lbl" id="w-t">Últimos 7 días · misiones hechas</div><div class="week" role="img" aria-labelledby="w-t" aria-describedby="w-d">${week}</div><p class="sr" id="w-d">${(()=>{let s=[];for(let k=6;k>=0;k--){const dd=new Date();dd.setDate(dd.getDate()-k);const L=S.log[keyOf(dd)];s.push(dd.toLocaleDateString("es-ES",{weekday:"long"})+": "+(L&&L.done?L.done.length:0))}return s.join(", ")})()}</p></div>
+  <div class="card"><h2 class="h3">Revisión de la semana${toca?'<span class="pill">TOCA</span>':""}</h2><p class="hint">${lastRev?`La última fue el ${fmtDate(lastRev)}.`:"Dos minutos para ver qué avanzó tu jefe del mes y qué ajustas."}</p><button class="btn${toca?" primary":""}" id="rv-open">Hacer la revisión</button></div>
   <div class="card"><label class="lbl" for="note">Nota del día</label><textarea id="note" data-note="${d}" placeholder="¿Qué he aprendido hoy? ¿Qué me ha frenado?" style="min-height:70px">${esc(log.note)}</textarea><div class="saved" data-s="note" aria-hidden="true">✓ Guardado</div></div>`;
+}
+function juegoRingsHTML(){
+  const R=[92,77,62,47,32,17],has=k=>k==="levers"?levActivas().length>0:!!(S.game[k]||"").trim();
+  const n=GAME.filter(([k])=>has(k)).length;
+  const rings=GAME.map(([k],i)=>`<circle cx="100" cy="100" r="${R[i]}" fill="none" class="${has(k)?"gr-on":"gr-off"}"/>`).join("");
+  const nums=GAME.map((_,i)=>`<circle cx="100" cy="${100-R[i]}" r="7.5" class="gr-n"/><text x="100" y="${100-R[i]+3.2}" text-anchor="middle" class="gr-t">${i+1}</text>`).join("");
+  return `<div class="card"><svg class="rings" viewBox="0 0 200 200" role="img" aria-label="Seis círculos concéntricos, de fuera adentro: ${GAME.map(([k,name],i)=>(i+1)+" "+name+(has(k)?" escrita":" vacía")).join(", ")}. ${n} de 6 escritos.">${rings}${nums}</svg>
+  <div class="gl">${GAME.map(([k,name],i)=>`<button class="gbtn" data-jump="${k}"><b>${i+1}</b> ${name}<span class="gst">${has(k)?"✓ escrita":"vacía"}</span></button>`).join("")}</div></div>`;
 }
 function vJuego(){
   const g=S.game;
   let h=`<div class="kicker">Tu vida como videojuego</div><h1>Mi juego</h1>
-  <p class="sub">Círculos concéntricos que protegen tu mente de distracciones. Cuanto más juegas, más fuerza tienen.</p>`;
+  <p class="sub">Círculos concéntricos que protegen tu mente de distracciones. Cuanto más juegas, más fuerza tienen. Toca uno para escribirlo.</p>${juegoRingsHTML()}`;
   GAME.forEach(([k,name,tag,what])=>{
     h+=`<section class="g" aria-labelledby="gh-${k}"><div class="tag">${tag}</div><h2 class="h3" id="gh-${k}">${name}</h2><p class="what" id="gw-${k}">${what}</p>`;
     if(k==="levers"){
-      const L=(g.levers&&g.levers.length)?g.levers:[""];
-      h+=L.map((v,i)=>`<div class="lever"><input type="text" data-lev="${i}" value="${esc(v)}" placeholder="Palanca ${i+1}" aria-label="Palanca ${i+1}"><button class="x" data-dellev="${i}" aria-label="Quitar palanca ${i+1}">×</button></div>`).join("");
+      const L=g.levers.length?g.levers:[{id:"",t:""}],n=L.length;
+      h+=L.map((v,i)=>`<div class="lever"><input type="text" data-lev="${i}" value="${esc(v.t)}" placeholder="Palanca ${i+1}" aria-label="Palanca ${i+1}">${n>1?`<button class="x" data-movelev="${i}" data-dir="-1" aria-label="Subir palanca ${i+1}" ${i===0?"disabled":""}>↑</button><button class="x" data-movelev="${i}" data-dir="1" aria-label="Bajar palanca ${i+1}" ${i===n-1?"disabled":""}>↓</button>`:""}<button class="x" data-dellev="${i}" aria-label="Quitar palanca ${i+1}">×</button></div>`).join("");
       h+=`<button class="btn" id="addLev">+ Añadir palanca</button>`;
     }else h+=`<textarea data-g="${k}" aria-labelledby="gh-${k}" aria-describedby="gw-${k}" style="min-height:${k==="antivision"||k==="vision"?84:70}px" placeholder="…">${esc(g[k])}</textarea>`;
     h+=`<div class="saved" data-s="g-${k}" aria-hidden="true">✓ Guardado</div></section>`;
@@ -361,7 +499,7 @@ function vAjustes(){
 
   <h2>Tus datos</h2>
   <div class="card"><label for="dayIn"><h3>Día del protocolo</h3></label><p class="hint">Sirve para marcar el aviso «ahora» y para los avisos del calendario.</p><input type="date" id="dayIn" value="${S.day||""}"></div>
-  <div class="card"><h3>Copia de seguridad</h3><p class="hint">Todo se guarda solo en este móvil. Descarga una copia de vez en cuando, o recupérala en otro teléfono.</p>
+  <div class="card"><h3>Copia de seguridad</h3><p class="hint">Todo se guarda solo en este móvil. Descarga una copia de vez en cuando, o recupérala en otro teléfono. ${PREF.lastBackup?`Última copia: ${new Date(PREF.lastBackup).toLocaleDateString("es-ES")}.`:"Todavía no has hecho ninguna copia."}</p><p class="hint" id="persist-msg"></p>
   <div class="row"><button class="btn" id="exp">Descargar copia</button><button class="btn" id="imp">Restaurar copia</button></div>
   <input type="file" id="impFile" accept=".json,application/json" hidden>
   <div class="sep"></div><button class="btn block" id="expTxt">Exportar respuestas como texto</button></div>
@@ -391,11 +529,15 @@ function vAjustes(){
   <p class="hint" id="upd-msg" role="status" style="margin:10px 0 0">La app lo comprueba sola cada vez que la abres o vuelves a ella.</p></div>
   <p class="foot">Reinicio · © 2026 Carlos Moreno Otto</p></div>`;
 }
+function ajustesPersist(){const m=$("#persist-msg");if(!m||!navigator.storage||!navigator.storage.persisted)return;navigator.storage.persisted().then(p=>{m.textContent=p?"El navegador ha marcado estos datos como protegidos contra borrados automáticos.":"El navegador podría borrar estos datos si se queda sin espacio. Haz copias de vez en cuando."}).catch(()=>{})}
 function render(focusMain){
   renderTabs();
-  $("#app").innerHTML=ui.tab==="hoy"?vHoy():ui.tab==="protocolo"?vProtocolo():ui.tab==="juego"?vJuego():vAjustes();
+  const a=$("#app");
+  a.innerHTML=ui.tab==="hoy"?vHoy():ui.tab==="protocolo"?vProtocolo():ui.tab==="juego"?vJuego():vAjustes();
+  a.querySelectorAll("textarea").forEach(autosize);
   save();
-  if(focusMain){scrollTo(0,0);$("#app").focus({preventScroll:true})}
+  if(ui.tab==="ajustes")ajustesPersist();
+  if(focusMain){scrollTo(0,0);a.classList.remove("vin");void a.offsetWidth;a.classList.add("vin");a.focus({preventScroll:true})}
 }
 
 /* ===================== HOJAS (VENTANAS) ===================== */
@@ -406,11 +548,12 @@ function openSheet(title,body,foot){
   s.innerHTML=`<div class="sheet-bg" data-close="1"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t">
     <div class="grab" aria-hidden="true"></div><button class="xbtn" data-close="1" aria-label="Cerrar">✕</button><h2 id="sh-t">${title}</h2>${body}
     <div style="margin-top:16px">${foot||`<button class="btn primary block" data-close="1">Entendido</button>`}</div></div></div>`;
-  s.hidden=false;setTimeout(()=>{const b=s.querySelector(".xbtn");b&&b.focus()},30);
+  s.hidden=false;s.querySelectorAll("textarea").forEach(autosize);setTimeout(()=>{const b=s.querySelector(".xbtn");b&&b.focus()},30);
 }
 function closeSheet(){const s=$("#sheet");s.hidden=true;s.innerHTML="";if(lastFocus&&document.contains(lastFocus))lastFocus.focus()}
 $("#sheet").addEventListener("click",e=>{if(e.target.closest("[data-close]")&&(e.target.dataset.close||e.target.closest("button[data-close]")))closeSheet();
   if(e.target.closest("#inst-now"))installNow();
+  if(e.target.closest("#rv-save"))guardarRevision();
   const c=e.target.closest("#inst-copy");if(c){const u=location.origin+location.pathname;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{c.textContent="✓ Enlace copiado"}).catch(()=>{c.textContent=u})}
 });
 document.addEventListener("keydown",e=>{
@@ -419,49 +562,81 @@ document.addEventListener("keydown",e=>{
     if(e.shiftKey&&document.activeElement===f[0]){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&document.activeElement===f[f.length-1]){e.preventDefault();f[0].focus()}}
 });
 function openPrivacy(){openSheet("Privacidad",`<p>Reinicio no recoge ningún dato. No hay cuentas, ni analítica, ni publicidad, ni envío de información a nadie.</p>
-  <p>Tus respuestas, tu juego y tu registro diario se guardan <b>solo en este móvil</b>, en el almacenamiento del navegador. Si borras los datos del navegador o desinstalas la app, se pierden: usa «Descargar copia» en Ajustes para conservarlos.</p>
+  <p>Tus respuestas, tu juego y tu registro diario se guardan <b>solo en este móvil</b>, en el almacenamiento del navegador. Si borras los datos del navegador o desinstalas la app, se pierden: usa «Descargar copia» en Ajustes para conservarlos; la app te lo recuerda de vez en cuando.</p>
   <p>Los avisos del calendario se crean como un archivo que abres tú en tu móvil; la app no accede a tu calendario.</p>`)}
 
 /* ===================== EVENTOS ===================== */
-let lastType=0;
-function flash(id){const el=document.querySelector(`[data-s="${id}"]`);if(!el)return;el.classList.add("on");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("on"),1200)}
-let saveT;function soon(){lastType=Date.now();clearTimeout(saveT);saveT=setTimeout(save,300)}
+let lastType=0,saveT;const pend=new Set();let RV={};
+function flash(id,ok){const el=document.querySelector(`[data-s="${id}"]`);if(!el)return;el.textContent=ok===false?"⚠ No se ha guardado":"✓ Guardado";el.classList.toggle("bad",ok===false);el.classList.add("on");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("on"),ok===false?4000:1200)}
+function soon(id){lastType=Date.now();pend.add(id);clearTimeout(saveT);saveT=setTimeout(()=>{const ok=save();pend.forEach(i=>flash(i,ok));pend.clear()},300)}
+function irPaso(step,tab){ui.tab=tab||"protocolo";if(step){ui.step=step;ui.gi=step==="manana"?primeraSinResponder(MORNING):step==="noche"?primeraSinResponder(NIGHT):0}render(true)}
+function openReview(){
+  RV={};const g=S.game;
+  openSheet("Revisión de la semana",`<div class="rv"><p class="hint">Una o dos líneas bastan. Al guardar se anota la fecha.</p>
+  <label class="q" for="rv1">¿Qué avanzó esta semana tu jefe del mes?</label><p class="hint" style="margin:0 0 6px">${esc(g.month)||"Aún no has escrito tu proyecto a 1 mes."}</p><textarea id="rv1" data-rv="a1" style="min-height:70px"></textarea>
+  <label class="q" for="rv2">¿Qué has evitado esta semana?</label><textarea id="rv2" data-rv="a2" style="min-height:70px"></textarea>
+  <label class="q" for="rv3">¿Qué ajustas para la próxima?</label><textarea id="rv3" data-rv="a3" style="min-height:70px"></textarea>
+  <label class="q" for="rv4">Proyecto a 1 mes (cámbialo si ya lo has terminado)</label><textarea id="rv4" data-g="month" style="min-height:70px">${esc(g.month)}</textarea></div>`,
+  `<button class="btn primary block" id="rv-save">Guardar revisión</button>`);
+}
+function guardarRevision(){S.reviews.push({date:today(),a1:RV.a1||"",a2:RV.a2||"",a3:RV.a3||""});save();closeSheet();render();toast("Revisión guardada")}
 document.addEventListener("input",e=>{
   const t=e.target,d=t.dataset;
-  if(d.a){S.answers[d.a]=t.value;soon();flash(d.a)}
-  else if(d.i){S.ints[d.i]=t.value;soon();flash(d.i)}
-  else if(d.g){S.game[d.g]=t.value;soon();flash("g-"+d.g)}
-  else if(d.lev!==undefined){if(!S.game.levers||!S.game.levers.length)S.game.levers=[""];S.game.levers[+d.lev]=t.value;soon();flash("g-levers")}
-  else if(d.note){(S.log[d.note]=S.log[d.note]||{done:[]}).note=t.value;soon();flash("note")}
+  if(t.tagName==="TEXTAREA")autosize(t);
+  let fid=null;
+  if(d.a){S.answers[d.a]=t.value;if(!S.day&&MQ.includes(d.a))S.day=today();fid=d.a}
+  else if(d.i){S.ints[d.i]=t.value;fid=d.i}
+  else if(d.g){S.game[d.g]=t.value;fid="g-"+d.g}
+  else if(d.lev!==undefined){const L=S.game.levers,i=+d.lev;if(!L[i])L[i]={id:uid(),t:""};L[i].t=t.value;fid="g-levers"}
+  else if(d.note){(S.log[d.note]=S.log[d.note]||{done:[]}).note=t.value;fid="note"}
+  else if(d.rv){RV[d.rv]=t.value;return}
+  if(fid)soon(fid);
 });
 document.addEventListener("change",e=>{
   const id=e.target.id;
   if(id==="dayIn"){S.day=e.target.value;save();toast("Día guardado")}
   if(id==="icsDate"){S.day=e.target.value;save()}
-  if(id==="impFile"){const f=e.target.files[0];if(!f)return;f.text().then(txt=>{try{const o=JSON.parse(txt);if(!o||!o.answers)throw 0;S=Object.assign(blank(),o);save();render();toast("Copia restaurada")}catch(_){toast("Ese archivo no es una copia válida")}})}
+  if(id==="impFile"){const f=e.target.files[0];if(!f)return;
+    f.text().then(txt=>{try{const o=JSON.parse(txt);if(!isObj(o)||!isObj(o.answers)||!isObj(o.game))throw 0;const n=normalize(o);
+      const hay=filled([...MQ,...NQ])||S.game.vision||S.game.antivision;
+      if(hay&&!confirm("Esto sustituirá lo que tienes ahora en el móvil. ¿Restaurar la copia?"))return;
+      S=n;save();render();toast("Copia restaurada")}catch(_){toast("Ese archivo no es una copia válida")}});
+    e.target.value=""}
 });
 document.addEventListener("click",e=>{
   if(e.target.closest("#sheet"))return;
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.tab){ui.tab=d.tab;render(true);return}
-  if(d.go){ui.tab=d.go;render(true);return}
-  if(d.step){ui.step=d.step;render(true);return}
-  if(d.q!==undefined){const k=today(),L=(S.log[k]=S.log[k]||{done:[]}),i=+d.q;L.done=L.done.includes(i)?L.done.filter(x=>x!==i):[...L.done,i];
-    const lev=(S.game.levers||[]).filter(x=>x.trim());render();const nb=document.querySelector(`[data-q="${i}"]`);nb&&nb.focus();
-    if(L.done.length===lev.length&&lev.length)toast("Misiones de hoy completadas 🔥");return}
-  if(d.dellev!==undefined){S.game.levers.splice(+d.dellev,1);render();return}
+  if(d.go){irPaso(d.gostep||null,d.go);if(d.gofocus)setTimeout(()=>{const t=document.querySelector(`[data-i="${d.gofocus}"]`);t&&t.scrollIntoView({block:"center"})},60);return}
+  if(d.step){irPaso(d.step,"protocolo");return}
+  if(d.guided!==undefined){ui.guided=d.guided==="1";if(ui.guided){ui.gi=ui.step==="noche"?primeraSinResponder(NIGHT):primeraSinResponder(MORNING)}render(true);return}
+  if(d.gnav!==undefined){const L=flat(ui.step==="noche"?NIGHT:MORNING),n=+d.gnav;
+    if(n>0&&(ui.gi||0)>=L.length-1){ui.gi=0;if(ui.step==="manana"){ui.step="dia"}else{fillGame();ui.tab="juego";toast("Tu juego está listo. Revísalo y ajústalo.")}render(true);return}
+    ui.gi=Math.max(0,Math.min(L.length-1,(ui.gi||0)+n));render(true);return}
+  if(d.timer!==undefined){const m=+d.timer;timerEnd=m?Date.now()+m*60000:0;const bx=$("#timerBox");bx.innerHTML=timerInner();const f=bx.querySelector("button");f&&f.focus();return}
+  if(d.jump){const h=document.getElementById("gh-"+d.jump),sec=h&&h.closest("section");
+    if(sec){sec.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});const f=sec.querySelector("textarea,input");f&&f.focus({preventScroll:true})}return}
+  if(d.q!==undefined){const k=today(),id=d.q,L=(S.log[k]=S.log[k]||{done:[]});L.done=L.done.includes(id)?L.done.filter(x=>x!==id):[...L.done,id];
+    const lev=levActivas();L.n=lev.length;render();const nb=document.querySelector(`[data-q="${id}"]`);nb&&nb.focus();navigator.vibrate&&navigator.vibrate(12);
+    if(lev.length&&lev.every(x=>L.done.includes(x.id)))toast("Misiones de hoy completadas 🔥");return}
+  if(d.movelev!==undefined){const i=+d.movelev,j=i+ +d.dir,L=S.game.levers;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];render();
+    const nb=document.querySelector(`[data-movelev="${j}"][data-dir="${d.dir}"]`)||document.querySelector(`[data-movelev="${j}"]:not([disabled])`);nb&&nb.focus();return}
+  if(d.dellev!==undefined){const i=+d.dellev,it=S.game.levers.splice(i,1)[0];render();
+    if(it&&it.t.trim())toast("Palanca quitada",{label:"Deshacer",fn:()=>{S.game.levers.splice(Math.min(i,S.game.levers.length),0,it);save();render()}});return}
   if(d.fsz){PREF.fs=d.fsz;savePref();applyLook();render();document.querySelector(`[data-fsz="${d.fsz}"]`).focus();return}
   if(d.themeSet){PREF.theme=d.themeSet;savePref();applyLook();render();document.querySelector(`[data-theme-set="${d.themeSet}"]`).focus();return}
   switch(b.id){
-    case "addLev":S.game.levers=(S.game.levers&&S.game.levers.length?S.game.levers:[""]).concat("");render();setTimeout(()=>{const ins=document.querySelectorAll("[data-lev]");ins[ins.length-1].focus()},30);break;
+    case "addLev":S.game.levers=S.game.levers.concat({id:uid(),t:""});if(S.game.levers.length===1)S.game.levers.push({id:uid(),t:""});render();setTimeout(()=>{const ins=document.querySelectorAll("[data-lev]");ins[ins.length-1].focus()},30);break;
     case "icsBtn":makeICS();break;
     case "toGame":fillGame();ui.tab="juego";render(true);toast("Tu juego está listo. Revísalo y ajústalo.");break;
     case "fromNight":{const n=fillGame();render();toast(n?`${n} huecos rellenados`:"No había huecos que rellenar");break}
-    case "exp":download(`reinicio-copia-${today()}.json`,JSON.stringify(S,null,2),"application/json");break;
+    case "exp":case "exp-w":PREF.lastBackup=Date.now();savePref();download(`reinicio-copia-${today()}.json`,JSON.stringify(S,null,2),"application/json");toast("Copia descargada");if(ui.tab==="hoy"||ui.tab==="ajustes")render();break;
+    case "bk-later":PREF.snooze=Date.now()+3*864e5;savePref();render();break;
+    case "rv-open":openReview();break;
     case "imp":$("#impFile").click();break;
     case "expTxt":download(`reinicio-respuestas-${today()}.txt`,asText(),"text/plain");break;
-    case "newCycle":if(confirm("¿Archivar las respuestas actuales y empezar el protocolo en blanco?")){S.archive.push({date:today(),answers:S.answers,ints:S.ints});S.answers={};S.ints={};S.day="";ui.step="manana";render();toast("Ciclo archivado")}break;
-    case "wipe":if(confirm("¿Borrar todos los datos de este móvil? No se puede deshacer.")){S=blank();ui={tab:"hoy",step:"manana"};render(true);toast("Datos borrados")}break;
+    case "newCycle":if(confirm("¿Archivar las respuestas actuales y empezar el protocolo en blanco?")){S.archive.push({date:today(),answers:S.answers,ints:S.ints});S.answers={};S.ints={};S.day="";ui.step="manana";ui.gi=0;render();toast("Ciclo archivado")}break;
+    case "wipe":if(confirm("¿Borrar todos los datos de este móvil? No se puede deshacer.")){S=blank();ui={tab:"hoy",step:"manana",gi:0};render(true);toast("Datos borrados")}break;
     case "privacy":openPrivacy();break;
     case "set-install":case "ib-how":openInstall();break;
     case "ib-x":store.set("reinicio-install-hide",1);render();break;
@@ -479,20 +654,19 @@ function fillGame(){
   const A=S.answers,g=S.game;let n=0;
   const put=(k,v)=>{if(!(g[k]||"").trim()&&(v||"").trim()){g[k]=v.trim();n++}};
   put("antivision",A.n3);put("vision",A.n4);put("year",A.l1);put("month",A.l2);
-  if(!(g.levers||[]).some(x=>x.trim())&&(A.l3||"").trim()){g.levers=A.l3.split(/\n+/).map(s=>s.replace(/^\s*(?:[-•*]|\d+[.)])\s*/,"").trim()).filter(Boolean);n++}
+  if(!g.levers.some(x=>x.t.trim())&&(A.l3||"").trim()){g.levers=A.l3.split(/\n+/).map(s=>s.replace(/^\s*(?:[-•*]|\d+[.)])\s*/,"").trim()).filter(Boolean).map(t=>({id:uid(),t}));n++}
   save();return n;
 }
 function download(name,content,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.tabIndex=-1;a.setAttribute("aria-hidden","true");document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 const icsEsc=s=>s.replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");
 function makeICS(){
   const day=($("#icsDate").value||today());S.day=day;save();
-  const [y,m,d]=day.split("-"),stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,""),tz="Europe/Madrid";
+  const [y,m,d]=day.split("-"),stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
   const ev=INTERRUPTS.map((it,i)=>{const [hh,mm]=it[0].split(":"),s=`${y}${m}${d}T${hh}${mm}00`,endM=+hh*60+ +mm+5,e=`${y}${m}${d}T${String(Math.floor(endM/60)).padStart(2,"0")}${String(endM%60).padStart(2,"0")}00`;
-    return ["BEGIN:VEVENT",`UID:reinicio-${day}-${i}@indalo-apps`,`DTSTAMP:${stamp}`,`DTSTART;TZID=${tz}:${s}`,`DTEND;TZID=${tz}:${e}`,`SUMMARY:${icsEsc("◎ "+it[1])}`,`DESCRIPTION:${icsEsc("Reinicio · para y responde, aunque sea una línea.")}`,
+    return ["BEGIN:VEVENT",`UID:reinicio-${day}-${i}@indalo-apps`,`DTSTAMP:${stamp}`,`DTSTART:${s}`,`DTEND:${e}`,`SUMMARY:${icsEsc("◎ "+it[1])}`,`DESCRIPTION:${icsEsc("Reinicio · para y responde, aunque sea una línea.")}`,
       "BEGIN:VALARM","ACTION:DISPLAY",`DESCRIPTION:${icsEsc(it[1])}`,"TRIGGER:PT0M","END:VALARM","END:VEVENT"].join("\r\n")});
-  const cal=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//indalo-apps//Reinicio//ES","CALSCALE:GREGORIAN","METHOD:PUBLISH",
-    "BEGIN:VTIMEZONE","TZID:Europe/Madrid","BEGIN:STANDARD","DTSTART:19701025T030000","RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU","TZOFFSETFROM:+0200","TZOFFSETTO:+0100","TZNAME:CET","END:STANDARD",
-    "BEGIN:DAYLIGHT","DTSTART:19700329T020000","RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU","TZOFFSETFROM:+0100","TZOFFSETTO:+0200","TZNAME:CEST","END:DAYLIGHT","END:VTIMEZONE",...ev,"END:VCALENDAR"].join("\r\n");
+  // Horas «flotantes» (sin zona): el móvil las pone a la hora local, estés donde estés
+  const cal=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//indalo-apps//Reinicio//ES","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:Reinicio",...ev,"END:VCALENDAR"].join("\r\n");
   download(`reinicio-avisos-${day}.ics`,cal,"text/calendar");
   toast("Abre el archivo y añade los 6 avisos al Calendario");
 }
@@ -500,9 +674,10 @@ function asText(){
   let t=`REINICIO · Protocolo de un día\nExportado: ${today()}\n\n== MAÑANA ==\n`,n=0;
   MORNING.forEach(b=>{t+=`\n-- ${b.title} --\n`;b.qs.forEach(q=>{n++;t+=`\n${n}. ${q[1]}\n${(S.answers[q[0]]||"—").trim()}\n`})});
   t+=`\n\n== DURANTE EL DÍA ==\n`;INTERRUPTS.forEach((it,i)=>{t+=`\n${it[0]} · ${it[1]}\n${(S.ints["i"+i]||"—").trim()}\n`});
-  WALKS.forEach(w=>{t+=`\n${w[1]}\n${(S.ints[w[0]]||"—").trim()}\n`});
+  WALKS.forEach(w=>{t+=`\n${walkText(w[1])}\n${(S.ints[w[0]]||"—").trim()}\n`});
   t+=`\n\n== NOCHE ==\n`;n=0;NIGHT.forEach(b=>{t+=`\n-- ${b.title} --\n`;b.qs.forEach(q=>{n++;t+=`\n${n}. ${q[1]}\n${(S.answers[q[0]]||"—").trim()}\n`})});
-  t+=`\n\n== MI JUEGO ==\n`;GAME.forEach(([k,name])=>{const v=k==="levers"?(S.game.levers||[]).filter(x=>x.trim()).map(x=>"· "+x).join("\n"):S.game[k];t+=`\n${name}:\n${(v||"—").trim()}\n`});
+  t+=`\n\n== MI JUEGO ==\n`;GAME.forEach(([k,name])=>{const v=k==="levers"?levActivas().map(x=>"· "+x.t).join("\n"):S.game[k];t+=`\n${name}:\n${(v||"—").trim()}\n`});
+  if(S.reviews.length){t+=`\n\n== REVISIONES SEMANALES ==\n`;S.reviews.forEach(r=>{t+=`\n${r.date}\n· Avance del jefe del mes: ${(r.a1||"—").trim()}\n· Lo que evité: ${(r.a2||"—").trim()}\n· Ajuste: ${(r.a3||"—").trim()}\n`})}
   return t;
 }
 
@@ -522,7 +697,7 @@ function installBannerHTML(){
   if(isStandalone()||store.get("reinicio-install-hide",0))return "";
   if(!IS_IOS&&!IS_ANDROID&&!deferredPrompt)return "";
   return `<div class="install-banner"><img src="icon-192.png" alt=""><div><b>📲 Instálala en tu móvil</b>Tenla en la pantalla de inicio, como una app.</div>
-    <button class="btn" id="ib-how">${deferredPrompt?"Instalar":"Ver cómo"}</button><button class="x" id="ib-x" aria-label="No mostrar más el aviso de instalar">×</button></div>`;
+    <button class="btn primary" id="ib-how">${deferredPrompt?"Instalar":"Ver cómo"}</button><button class="x" id="ib-x" aria-label="No mostrar más el aviso de instalar">×</button></div>`;
 }
 async function installNow(){if(!deferredPrompt)return;deferredPrompt.prompt();try{await deferredPrompt.userChoice}catch(e){}deferredPrompt=null}
 const SV=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -578,6 +753,7 @@ function openInstall(){
 }
 if(/[?&]instalar\b/.test(location.search)&&!isStandalone()){history.replaceState(null,"",location.pathname);setTimeout(openInstall,400)}
 
+(function(){const m=location.search.match(/[?&]ir=(hoy|protocolo|juego|ajustes)\b/);if(m){ui.tab=m[1];history.replaceState(null,"",location.pathname)}})();
 render();
 
 /* ===================== ACTUALIZACIÓN AUTOMÁTICA ===================== */
