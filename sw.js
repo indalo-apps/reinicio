@@ -2,8 +2,8 @@
 // Service worker de Reinicio: permite usarla sin conexión.
 // CACHE y PRECACHE los escribe «node herramientas/sellar.js» a partir del contenido de los archivos:
 // al cambiar algo cambia el nombre de la caché y se borra la anterior.
-const CACHE = "reinicio-1.3-be967df3";
-const PRECACHE = ["./","index.html","app.css?r=97dbca4d","contenido.js?r=97dbca4d","app.js?r=97dbca4d","manifest.webmanifest","apple-touch-icon.png","icon-192.png","icon-512.png","icon-152.png","icon-167.png","icon-maskable-512.png","favicon-32.png","fuentes/SourceSerif4-600.woff2","fuentes/SourceSerif4-700.woff2"];
+const CACHE = "reinicio-1.3.1-698f4cf6";
+const PRECACHE = ["./","index.html","app.css?r=fb1a3d8a","contenido.js?r=fb1a3d8a","app.js?r=fb1a3d8a","manifest.webmanifest","apple-touch-icon.png","icon-192.png","icon-512.png","icon-152.png","icon-167.png","icon-maskable-512.png","favicon-32.png","fuentes/SourceSerif4-600.woff2","fuentes/SourceSerif4-700.woff2"];
 const CRITICOS = n => n === "./" || n === "index.html" || /^(app\.css|contenido\.js|app\.js)\?r=/.test(n);
 
 self.addEventListener("install", e => {
