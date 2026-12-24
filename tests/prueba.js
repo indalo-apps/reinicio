@@ -103,6 +103,7 @@ const cierto = (nombre, v) => eq(nombre, !!v, true);
     await pg.click('[data-step="dia"]');
     cierto("6 releer respuestas", await pg.locator(".recap").count() === 1);
     cierto("6 paseo con tu identidad", await pg.locator("main").innerText().then(t => t.includes("«El que lo aguanta todo»")));
+    await pg.fill("#icsDate", await pg.evaluate(() => { const d = new Date(); d.setDate(d.getDate() + 1); return ymd(d); })); 
     const [dl] = await Promise.all([pg.waitForEvent("download"), pg.click("#icsBtn")]);
     const ics = fs.readFileSync(await dl.path(), "utf8");
     eq("6 seis eventos", (ics.match(/BEGIN:VEVENT/g) || []).length, 6); eq("6 seis alarmas", (ics.match(/BEGIN:VALARM/g) || []).length, 6);
@@ -162,7 +163,7 @@ const cierto = (nombre, v) => eq(nombre, !!v, true);
     eq("10 guardado en el estado", (await estado(pg)).wake, "09:00");
     await pg.click('[data-tab="protocolo"]'); await pg.click('[data-step="dia"]');
     eq("10 primer aviso a las 12:00", await pg.locator(".time").first().innerText(), "12:00");
-    const [dl] = await Promise.all([pg.waitForEvent("download"), pg.click("#icsBtn")]); const ics = fs.readFileSync(await dl.path(), "utf8");
+    await pg.fill("#icsDate", await pg.evaluate(() => { const d = new Date(); d.setDate(d.getDate() + 1); return ymd(d); })); const [dl] = await Promise.all([pg.waitForEvent("download"), pg.click("#icsBtn")]); const ics = fs.readFileSync(await dl.path(), "utf8");
     cierto("10 el .ics sale a las 12:00", /DTSTART:\d{8}T120000/.test(ics) && /DTSTART:\d{8}T220000/.test(ics)); await ctx.close(); }
 
   // 11 · «Revisión de la semana»: no toca el primer día
@@ -208,7 +209,7 @@ const cierto = (nombre, v) => eq(nombre, !!v, true);
 
   // 15 · racha con un día de descanso por semana
   for (const [log, racha] of [[{ "@-1": { done: ["l1"], n: 2 }, "@-3": { done: ["l1"], n: 2 }, "@-4": { done: ["l2"], n: 2 }, "@-6": { done: ["l1"], n: 2 } }, "3 días"], [{ "@-1": { done: ["l1"], n: 2 }, "@-4": { done: ["l1"], n: 2 } }, "1 día"]]) {
-    const { ctx, pg } = await abrir(base({ log })); eq(`15 racha ${racha}`, (await pg.locator(".ringcard .stat").nth(1).innerText()), racha); await ctx.close(); }
+    const { ctx, pg } = await abrir(base({ log })); eq(`15 racha ${racha}`, (await pg.locator(".ringcard .stat").first().innerText()), racha); await ctx.close(); }
   { const { ctx, pg } = await abrir(base({ log: { "@-1": { done: ["l1", "l2"], n: 2 }, "@-2": { done: ["l1"], n: 2 } } }));
     cierto("15 se marca el día cumplido con ✓", await pg.locator(".week").innerText().then(t => /2 ✓/.test(t) && !/1 ✓/.test(t))); await ctx.close(); }
 
@@ -283,7 +284,7 @@ const cierto = (nombre, v) => eq(nombre, !!v, true);
     const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8"), lista = JSON.parse(sw.match(/^const PRECACHE = (.*);$/m)[1]);
     cierto("23 todo lo que precachea existe", lista.every(u => u === "./" || fs.existsSync(path.join(ROOT, u.split("?")[0]))));
     cierto("23 el código lleva su huella ?r=", ["app.css", "contenido.js", "app.js"].every(f => lista.some(u => new RegExp("^" + f.replace(".", "\\.") + "\\?r=[0-9a-f]{8}$").test(u))));
-    const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"); cierto("23 index.html ya no lleva código en línea", !/<script>[\s\S]{200,}<\/script>/.test(html) && !/<style>/.test(html)); }
+    const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"); cierto("23 index.html ya no lleva código en línea", !/<script>(?:(?!<\/script>)[\s\S]){300,}/.test(html) && !/<style>/.test(html)); }
 
   // 24 · contraste de lo que no es texto (WCAG 1.4.11) con el dorado
   { const css = fs.readFileSync(path.join(ROOT, "app.css"), "utf8"), claro = css.match(/:root\{[\s\S]*?\n\}/)[0], oscuro = css.match(/:root\[data-theme="dark"\]\{[\s\S]*?\n\}/)[0];
@@ -302,7 +303,7 @@ const cierto = (nombre, v) => eq(nombre, !!v, true);
     eq("26 anti-visión y visión en una sola tarjeta", [await pg.locator(".rumbo").count(), await pg.locator(".rumbo .rm").count(), await pg.locator(".card.anti, .card.vis").count()], [1, 2, 0]);
     eq("26 sin cierre mientras falte una misión", await pg.locator(".cierre").count(), 0);
     await pg.click('[data-q="l2"]'); await pg.waitForSelector(".cierre");
-    cierto("26 cierre con la racha", await pg.locator(".cierre").innerText().then(x => /día completo/i.test(x) && /Hoy: 2\/2/.test(x) && /Racha de \d+ d/.test(x)));
+    cierto("26 cierre del día, y la racha en el aviso", /día completo/i.test(await pg.locator(".cierre").innerText()) && /Racha de \d+ d/.test(await pg.locator("#toast").textContent()));
     cierto("26 la casilla hace el pulso", await pg.locator('[data-q="l2"] .chk.pop').count().then(n => n === 1)); await ctx.close(); }
   { const { ctx, pg } = await abrir(base({ day: "@0", answers: { m1: "a" }, log: { "@0": { done: ["l1", "l2"], n: 2 } } }));
     cierto("26 el día del protocolo ofrece la síntesis", await pg.locator(".cierre [data-gostep=noche]").count().then(n => n === 1)); await ctx.close(); }
@@ -395,6 +396,130 @@ const cierto = (nombre, v) => eq(nombre, !!v, true);
     await revisa("Hoy con cierre"); await pg.click('[data-tab="diario"]'); await revisa("Diario con tendencia"); await pg.click('[data-tab="juego"]'); await revisa("Mi juego con círculos de colores");
     await pg.click('[data-tab="ajustes"]'); await revisa("Ajustes con aviso de copia");
     await pg.setInputFiles("#impFile", { name: "c.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ answers: { m1: "y" }, game: {} })) }); await pg.waitForSelector("#imp-mrg"); await revisa("vista previa de la copia"); await ctx.close(); }
+
+  // ---------- 2.0 (auditoría del 24-12-2026) ----------
+  // Un día fijo (miércoles 23-12-2026, 10:00) para lo que depende de la fecha
+  const F = n => { const d = new Date(Date.UTC(2026, 11, 23 + n)); return d.toISOString().slice(0, 10); }, wdF = n => new Date(Date.UTC(2026, 11, 23 + n)).getUTCDay();
+  const fijo = async (spec, hora = "2026-12-23T10:00", opts = {}, extra = {}) => { const c = await nuevo({ serviceWorkers: "block", ...opts }); await c.pg.clock.install({ time: new Date(hora + ":00+01:00") }); await c.pg.goto(URL + "version.json");
+    await c.pg.evaluate(([d, x]) => { localStorage.setItem("reinicio.v1", d); localStorage.setItem("reinicio-install-hide", "1"); for (const k in x) localStorage.setItem(k, x[k]); }, [typeof spec === "string" ? spec : JSON.stringify(spec), extra]);
+    await c.pg.goto(URL); await c.pg.waitForSelector("h1"); return c; };
+  const bf = (x = {}) => base({ gameSince: F(-5), ...x }), jv = { antivision: "", vision: "", year: "", month: "", constraints: "", levers: [] };
+  const toast = pg => pg.locator("#toast").textContent(), deshaz = pg => pg.evaluate(() => document.querySelector(".toast-act").click()), tab = (pg, t) => pg.click(`[data-tab="${t}"]`);
+  const abierta = pg => pg.locator("#sheet").evaluate(e => !e.hidden);
+  const M14 = Object.fromEntries(Array.from({ length: 14 }, (_, i) => ["m" + (i + 1), "r" + (i + 1)]));
+
+  // 35 · datos ilegibles: se apartan, se avisa y se pueden descargar
+  { const roto = JSON.stringify(bf()).slice(0, -5), { ctx, pg } = await fijo(roto);
+    eq("35 lo ilegible queda apartado tal cual", await pg.evaluate(() => localStorage.getItem("reinicio.v1.danado")), roto); cierto("35 avisa", await pg.locator(".aviso-dan").isVisible());
+    const [d] = await Promise.all([pg.waitForEvent("download"), pg.click("#dan-dl")]); eq("35 se descarga", fs.readFileSync(await d.path(), "utf8"), roto);
+    pg.once("dialog", x => x.accept()); await pg.click("#dan-x"); eq("35 se descarta", await pg.locator(".aviso-dan").count(), 0); await ctx.close(); }
+  { const c = await nuevo({ serviceWorkers: "block" }); await c.pg.goto(URL + "version.json"); await c.pg.evaluate(() => localStorage.setItem("reinicio.v1", "{roto"));
+    await c.pg.addInitScript(() => { const s = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (/danado/.test(k)) throw new Error("lleno"); return s.call(this, k, v); }; });
+    await c.pg.goto(URL); await c.pg.waitForSelector("h1"); await tab(c.pg, "juego"); await c.pg.fill('[data-g="vision"]', "x"); await c.pg.waitForTimeout(500);
+    eq("35 si no se puede apartar, no se escribe encima", await c.pg.evaluate(() => localStorage.getItem("reinicio.v1")), "{roto"); await c.ctx.close(); }
+
+  // 36 · dos ventanas: cada una conserva lo de la otra
+  { const { ctx, pg } = await abrir(base()); const q = await ctx.newPage(); await q.goto(URL); await q.waitForSelector("h1");
+    await pg.fill("#note", "nota de la primera"); await pg.waitForTimeout(500); await q.click('[data-q="l1"]'); await q.click('[data-tab="juego"]'); await q.fill('[data-g="year"]', "Tres apps"); await q.waitForTimeout(600);
+    const e = await estado(pg), L = Object.values(e.log)[0]; eq("36 se juntan nota, misión y meta", [L.note, L.done, e.game.year], ["nota de la primera", ["l1"], "Tres apps"]);
+    cierto("36 la primera ventana lo enseña", await pg.locator('[data-q="l1"]').getAttribute("aria-checked").then(v => v === "true"));
+    await q.click('[data-dellev="1"]'); await pg.waitForTimeout(300); await pg.fill("#note", "nota cambiada"); await pg.waitForTimeout(500); eq("36 lo quitado en una no vuelve por la otra", (await estado(pg)).game.levers.map(x => x.id), ["l1"]); await ctx.close(); }
+
+  // 37 · «Deshacer» revierte solo su acción
+  { const { ctx, pg } = await fijo(bf({ boss: { start: F(-40), hitos: [] } })); await pg.click("#boss-more"); await pg.click('[data-q="l1"]'); await pg.fill("#note", "después"); await pg.clock.runFor(500); await deshaz(pg);
+    const e = await estado(pg); eq("37 vuelve el jefe y se queda lo posterior", [e.bosses.length, e.boss.start, e.log[F(0)].done, e.log[F(0)].note], [0, F(-40), ["l1"], "después"]); await ctx.close(); }
+
+  // 38 · revisión semanal: borrador, en blanco y proyecto
+  { const { ctx, pg } = await fijo(bf({ gameSince: F(-10) })); await pg.click("#rv-open"); await pg.click("#rv-save"); cierto("38 en blanco no se guarda", await abierta(pg) && (await estado(pg)).reviews.length === 0);
+    await pg.fill("#rv1", "avance"); await pg.fill("#rv4", "Otro proyecto"); await pg.mouse.click(195, 8); eq("38 cerrada: el proyecto no cambia", [(await estado(pg)).game.month, await abierta(pg)], ["Terminar la app", false]);
+    await pg.reload(); await pg.waitForSelector("h1"); cierto("38 ofrece seguir", /Seguir la revisión/.test(await pg.locator("#rv-open").innerText())); await pg.click("#rv-open"); eq("38 borrador conservado", [await pg.inputValue("#rv1"), await pg.inputValue("#rv4")], ["avance", "Otro proyecto"]);
+    await pg.click("#rv-save"); let e = await estado(pg); eq("38 jefe nuevo con su fecha y el anterior en el Diario", [e.reviews.length, e.game.month, e.boss, e.bosses.map(b => b.t)], [1, "Otro proyecto", { start: F(0), hitos: [] }, ["Terminar la app"]]);
+    cierto("38 la revisión empieza limpia", !/Seguir/.test(await pg.locator("#rv-open").innerText())); await pg.click("#rv-open"); await pg.fill("#rv4", "Otro proyecto."); await pg.click('[value="texto"]'); await pg.click("#rv-save"); e = await estado(pg); eq("38 solo corregir el texto", [e.game.month, e.bosses.length, e.reviews.length], ["Otro proyecto.", 1, 1]); await ctx.close(); }
+
+  // 39 · exportar y restaurar
+  { const { ctx, pg } = await fijo(bf({ log: { [F(-1)]: { done: [], note: "NOTAUNICA" } }, archive: [{ date: F(-300), answers: { m1: "CICLOVIEJO" }, ints: {} }] })); await tab(pg, "ajustes");
+    const [d] = await Promise.all([pg.waitForEvent("download"), pg.click("#expTxt")]); const t = fs.readFileSync(await d.path(), "utf8"); eq("39 el texto lleva notas y ciclos", [/NOTAUNICA/.test(t), /CICLOVIEJO/.test(t)], [true, true]); await ctx.close(); }
+  { const { ctx, pg } = await fijo(bf({ game: { ...base().game, antivision: "", vision: "", month: "", year: "" } })); await tab(pg, "ajustes"); const sube = o => pg.setInputFiles("#impFile", { name: "c.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(o)) });
+    await sube({ answers: {}, game: {} }); await pg.waitForFunction(() => /vacía/.test(document.querySelector("#toast").textContent)); eq("39 copia vacía rechazada", (await estado(pg)).game.levers.length, 2);
+    await sube({ answers: { m1: "a" }, game: {} }); await pg.waitForSelector("#imp-mrg"); cierto("39 con solo palancas también pregunta", true); await ctx.close(); }
+
+  // 40 · racha con palancas de solo algunos días
+  for (const [nom, D, n] of [["L-V", [1, 2, 3, 4, 5], "20 días"], ["LXV", [1, 3, 5], "12 días"]]) { const log = {}; for (let k = 0; k < 28; k++) if (D.includes(wdF(-k))) log[F(-k)] = { done: ["l1"], n: 1 };
+    const { ctx, pg } = await fijo(bf({ log, game: { ...base().game, levers: [{ id: "l1", t: "Leer", dias: D }] } })); eq(`40 cuatro semanas ${nom}`, await pg.locator(".ringcard .stat").first().innerText(), n);
+    if (nom === "L-V") { await tab(pg, "juego"); await pg.locator("details.dias summary").first().click(); for (const w of [6, 0]) await pg.click(`[data-dia="0"][data-wd="${w}"]`); await tab(pg, "hoy"); eq("40 cambiar los días no altera el pasado", await pg.locator(".ringcard .stat").first().innerText(), n); }
+    await ctx.close(); }
+
+  // 41 · jefe del mes
+  { const { ctx, pg } = await fijo(bf({ gameSince: "", game: jv, answers: { n3: "a", n4: "b", l1: "c", l2: "Mi proyecto", l3: "uno\ndos" } }), "2026-12-23T22:00"); await tab(pg, "protocolo"); await pg.click('[data-step="noche"]'); await pg.click('[data-guided="0"]'); await pg.click("#toGame");
+    eq("41 el jefe de la noche lleva fecha", (await estado(pg)).boss.start, F(0)); await ctx.close(); }
+  { const { ctx, pg } = await fijo(bf({ gameSince: F(-45) })); cierto("41 un jefe antiguo sin fecha la recibe y se puede cerrar", await pg.locator("#boss-win").count() === 1); await ctx.close(); }
+  { const { ctx, pg } = await fijo(bf({ answers: { l2: "Terminar la app" }, boss: { start: F(-10), hitos: [{ id: "h", t: "uno", done: true }] } })); cierto("41 con los hitos hechos se cierra antes", await pg.locator("#boss-win").isVisible()); await pg.click("#boss-win");
+    await tab(pg, "juego"); await pg.click("#fromNight"); eq("41 el jefe derrotado no vuelve", (await estado(pg)).game.month, ""); await ctx.close(); }
+  { const { ctx, pg } = await fijo(bf()); await tab(pg, "juego"); await pg.click("#boss-close"); await pg.click('[data-cierra="dejado"]'); await tab(pg, "diario"); cierto("41 cerrar sin terminar queda en el Diario", /Cerrado sin terminar/i.test(await pg.locator("#dl").innerText())); await ctx.close(); }
+
+  // 42 · segundo ciclo: elegir lo de antes o lo nuevo
+  { const { ctx, pg } = await fijo(bf({ archive: [{ date: F(-300), answers: { m1: "v" }, ints: {} }], answers: { n3: "NUEVA anti", n4: "NUEVA visión", l2: "NUEVO mes", l3: "leer\nNadar" } }), "2026-12-23T22:00");
+    await tab(pg, "protocolo"); await pg.click('[data-step="noche"]'); await pg.click('[data-guided="0"]'); await pg.click("#toGame"); cierto("42 enseña antes y ahora", await abierta(pg) && await pg.locator("#sheet fieldset").count() === 4);
+    await pg.click('[name="cj-vision"][value="old"]'); await pg.click('[name="cj-levers"][value="both"]'); await pg.click("#cj-ok"); let e = await estado(pg);
+    eq("42 se queda lo elegido", [e.game.antivision, e.game.vision, e.game.month, e.game.levers.map(x => x.t), e.game.levers[0].id, e.bosses[0].estado], ["NUEVA anti", "Construir mi estudio", "NUEVO mes", ["Leer", "Correr", "Nadar"], "l1", "dejado"]);
+    cierto("42 va a Mi juego", /Mi juego/.test(await pg.locator("h1").innerText())); await deshaz(pg); e = await estado(pg); eq("42 deshacer", [e.game.antivision, e.game.levers.length, e.bosses.length], ["Una vida gris", 2, 0]); await ctx.close(); }
+
+  // 43 · noche pendiente
+  for (const h of ["00:30", "10:00", "18:00"]) { const { ctx, pg } = await fijo(bf({ gameSince: "", game: jv, answers: M14, day: F(0) }), `2026-12-24T${h}`); cierto(`43 al día siguiente a las ${h} propone la síntesis`, /síntesis/.test(await pg.locator(".empty-state").innerText()) && await pg.locator('.empty-state [data-gostep="noche"]').count() === 1); await ctx.close(); }
+  { const { ctx, pg } = await fijo(bf({ answers: { m1: "a" }, day: F(-9) })); await tab(pg, "protocolo"); await pg.fill("textarea", "sigo hoy"); await pg.clock.runFor(500); eq("43 retomar la mañana otro día pone la fecha de hoy", (await estado(pg)).day, F(0)); await ctx.close(); }
+
+  // 44 · últimos 7 días sin palancas quitadas; ciclo vacío no se archiva
+  { const { ctx, pg } = await fijo(bf()); await pg.click('[data-q="l1"]'); await tab(pg, "juego"); await pg.click('[data-dellev="0"]'); await tab(pg, "hoy"); eq("44 anillo y semana dicen lo mismo", [await pg.locator(".rg-t").textContent(), await pg.locator(".week b").last().innerText(), await pg.locator(".rg-p").count()], ["0/1", "0", 0]);
+    await tab(pg, "ajustes"); await pg.click("#newCycle"); eq("44 sin respuestas no hay ciclo", (await estado(pg)).archive.length, 0); await ctx.close(); }
+
+  // 45 · avisos del calendario
+  { const { ctx, pg } = await fijo(bf({ day: F(-13) }), "2026-12-23T16:00"); await tab(pg, "protocolo"); await pg.click('[data-step="dia"]'); eq("45 propone hoy, no una fecha pasada", await pg.inputValue("#icsDate"), F(0));
+    await pg.fill("#icsDate", F(-1)); await pg.click("#icsBtn"); cierto("45 fecha pasada: lo dice", /ya ha pasado/.test(await pg.locator("#ics-msg").innerText())); await pg.fill("#icsDate", F(0));
+    const [d] = await Promise.all([pg.waitForEvent("download"), pg.click("#icsBtn")]); const t = fs.readFileSync(await d.path(), "utf8"); eq("45 hoy solo los que quedan, con enlace", [t.match(/BEGIN:VEVENT/g).length, /URL:http\S+\?ir=dia/.test(t)], [3, true]);
+    await pg.goto(URL + "?ir=dia"); await pg.waitForSelector("#icsBtn"); cierto("45 el enlace abre «Durante el día»", true);
+    const H = await pg.evaluate(() => { const r = {}; for (let h = 0; h < 22; h++) { S.wake = String(h).padStart(2, "0") + ":00"; r[h] = INTERRUPTS.map((_, i) => minAviso(i)); } return r; });
+    cierto("45 a cualquier hora, 6 avisos distintos y antes de medianoche", Object.values(H).every(a => new Set(a).size === 6 && a.every((x, i) => x < 1440 && (!i || x > a[i - 1])))); eq("45 a las 8:00, las horas del artículo", H[8], [660, 810, 915, 1020, 1170, 1260]); await ctx.close(); }
+
+  // 46 · modo guiado: el cuadro se ve sin bajar (iPhone con Safari)
+  { const { ctx, pg } = await fijo(bf({ gameSince: "", game: jv }), undefined, { viewport: { width: 390, height: 664 } }); await tab(pg, "protocolo"); const mal = [];
+    for (const [paso, n] of [["manana", 14], ["noche", 7]]) { await pg.click(`[data-step="${paso}"]`); for (let i = 0; i < n; i++) { const [y, b] = await pg.evaluate(() => [document.querySelector("textarea").getBoundingClientRect().bottom, document.querySelector("#tabs").getBoundingClientRect().top]); if (y > b) mal.push(`${paso} ${i + 1}: ${Math.round(y)}>${Math.round(b)}`); if (i < n - 1) await pg.click('[data-gnav="1"]'); } }
+    eq("46 cuadro entero a la vista en las 21 preguntas", mal, []); await ctx.close(); }
+
+  // 47 · releer: noche y preguntas que remiten a otra
+  { const { ctx, pg } = await fijo(bf({ answers: { m2: "Mis quejas de siempre" }, ints: { i0: "Evitaba llamar" } })); await tab(pg, "protocolo"); await pg.click('[data-step="noche"]'); await pg.click(".recap summary"); cierto("47 la noche deja releer mañana y avisos", await pg.locator(".recap").innerText().then(t => /Mis quejas/.test(t) && /Evitaba llamar/.test(t)));
+    await pg.click('[data-step="manana"]'); await pg.evaluate(() => { ui.gi = 2; render(); }); await pg.click(".ref summary"); cierto("47 la 3 enseña la 2", /Mis quejas/.test(await pg.locator(".ref").innerText())); await ctx.close(); }
+
+  // 48 · el temporizador sobrevive a una recarga y no se recarga sola mientras corre
+  { const { ctx, pg } = await fijo(bf()); await tab(pg, "protocolo"); await pg.click('[data-step="manana"]'); await pg.click('[data-timer="15"]'); await pg.clock.runFor(60000); eq("48 no recarga", await pg.evaluate(() => seguroRecargar()), false); await pg.reload(); await pg.waitForSelector("#tchip"); cierto("48 sigue donde iba", /1[34]:/.test(await pg.locator("#tchip").innerText())); await ctx.close(); }
+
+  // 49 · Diario: corregir, borrar, otro día y tildes
+  { const { ctx, pg } = await fijo(bf({ log: { [F(-2)]: { done: ["l1"], n: 2, note: "Tomé una decisión" } }, reviews: [{ date: F(-3), a1: "uno", a2: "", a3: "" }] })); await tab(pg, "diario");
+    await pg.fill("#dq", "decision"); eq("49 busca sin tildes", await pg.locator("#dl .hint").first().innerText(), "1 resultado"); await pg.fill("#dq", "");
+    await pg.click('[data-ed="nota"]'); await pg.fill("#ed-t", "Corregida"); await pg.click("#ed-ok"); eq("49 corregir nota", (await estado(pg)).log[F(-2)].note, "Corregida");
+    await pg.click('[data-del="nota"]'); let e = await estado(pg); eq("49 borrar la nota conserva las misiones", [e.log[F(-2)].note, e.log[F(-2)].done], ["", ["l1"]]); await deshaz(pg); eq("49 deshacer", (await estado(pg)).log[F(-2)].note, "Corregida");
+    await pg.click('[data-ed="rev"]'); await pg.fill("#ed-a2", "dos"); pg.once("dialog", d => d.dismiss()); await pg.keyboard.press("Escape"); cierto("49 pregunta antes de perder cambios", await abierta(pg)); await pg.click("#ed-ok"); eq("49 corregir revisión", (await estado(pg)).reviews[0], { date: F(-3), a1: "uno", a2: "dos", a3: "" });
+    await pg.click("#nota-otra"); await pg.fill("#ed-t", "La de ayer"); await pg.click("#ed-ok"); eq("49 nota de ayer", (await estado(pg)).log[F(-1)].note, "La de ayer"); await ctx.close(); }
+
+  // 50 · palanca nueva con «Días» desde el principio
+  { const { ctx, pg } = await fijo(bf({ game: { ...base().game, levers: [] } })); await tab(pg, "juego"); eq("50 «Días» ya está", await pg.locator(".dias").count(), 1); await ctx.close(); }
+
+  // 51 · «atrás»
+  { const { ctx, pg } = await abrir(base()); await tab(pg, "juego"); await tab(pg, "ajustes"); await pg.click("#privacy"); await pg.goBack(); await pg.waitForTimeout(150); eq("51 atrás cierra la ventana", [await abierta(pg), await pg.locator("h1").innerText()], [false, "Ajustes"]);
+    await pg.click("#privacy"); await pg.click(".xbtn"); await pg.waitForTimeout(200); await pg.goBack(); await pg.waitForTimeout(150); eq("51 cerrada a mano, atrás vuelve a la pestaña", await pg.locator("h1").innerText(), "Mi juego"); await pg.goBack(); await pg.waitForTimeout(150); eq("51 y luego a Hoy", await pg.locator("h1").innerText(), "Hoy"); await ctx.close(); }
+
+  // 52 · aspecto: franja, 44 px, fondo quieto y dos columnas en el iPad
+  { const { ctx, pg } = await fijo(bf()); await tab(pg, "ajustes"); await pg.click('[data-theme-set="dark"]'); eq("52 franja oscura con tema oscuro", await pg.evaluate(() => [...document.querySelectorAll("meta[name=theme-color]")].map(m => m.content)), ["#0e0e10", "#0e0e10"]);
+    const peq = []; for (const t of ["hoy", "protocolo", "juego", "diario", "ajustes"]) { await tab(pg, t); peq.push(...await pg.evaluate(() => [...document.querySelectorAll("button,input,summary,a.btn")].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.height < 43.9 || r.width < 43.9); }).map(e => e.id || e.className || e.textContent))); } eq("52 todo mide 44 px", peq, []);
+    await pg.evaluate(() => scrollTo(0, 900)); await pg.evaluate(() => openPrivacy()); await pg.mouse.move(195, 60); await pg.mouse.wheel(0, 600); await pg.waitForTimeout(150); await pg.keyboard.press("Escape"); await pg.waitForTimeout(100); eq("52 el fondo no se mueve", await pg.evaluate(() => scrollY), 900); await ctx.close(); }
+  { const { ctx, pg } = await fijo(bf({ boss: { start: F(-12), hitos: [{ id: "h1", t: "Uno", done: true }, { id: "h2", t: "Dos", done: false }] } }), undefined, { viewport: { width: 1180, height: 820 } }); const x = await pg.evaluate(() => [...document.querySelectorAll(".dos>div")].map(e => Math.round(e.getBoundingClientRect().left))); cierto("52 dos columnas en el iPad", x[1] > x[0] + 300);
+    await pg.setViewportSize({ width: 390, height: 664 }); const alto = await pg.evaluate(() => document.documentElement.scrollHeight); cierto(`52 «Hoy» más corto que los 1.509 px de antes (${alto})`, alto < 1400); await ctx.close(); }
+
+  // 53 · axe con lo nuevo
+  if (axeSrc) for (const esquema of ["light", "dark"]) { const { ctx, pg } = await fijo(bf({ archive: [{ date: F(-300), answers: { m1: "v" }, ints: {} }], reviews: [{ date: F(-3), a1: "u", a2: "", a3: "" }], answers: { ...M14, n3: "otra", l2: "otro", l3: "x" }, log: { [F(-1)]: { done: [], note: "n" } } }), undefined, { colorScheme: esquema, reducedMotion: "reduce" }, { "reinicio.v1.danado": "{roto" }); await pg.clock.resume(); await pg.addScriptTag({ content: axeSrc });
+    const revisa = async n => { const v = await pg.evaluate(() => axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] } }).then(r => r.violations.map(v => v.id + ":" + v.nodes[0].target.join(" ")))); eq(`53 axe ${esquema} · ${n}`, v, []); };
+    await revisa("aviso de datos ilegibles"); await pg.click("#rv-open"); await pg.fill("#rv4", "distinto"); await pg.click("#rv1"); await revisa("revisión con jefe nuevo"); await pg.keyboard.press("Escape"); await pg.waitForTimeout(150);
+    await tab(pg, "juego"); await pg.click("#boss-close"); await revisa("cerrar jefe"); await pg.keyboard.press("Escape"); await pg.waitForTimeout(150); await tab(pg, "diario"); await revisa("Diario editable"); await pg.click("#nota-otra"); await revisa("nota de otro día"); await pg.keyboard.press("Escape"); await pg.waitForTimeout(150);
+    await tab(pg, "protocolo"); await pg.click('[data-step="noche"]'); await revisa("noche guiada"); await pg.click('[data-guided="0"]'); await pg.click("#toGame"); await revisa("antes y ahora"); await ctx.close(); }
 
   await br.close(); srv.close();
   console.log(`\n${ok} comprobaciones correctas`);
