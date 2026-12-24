@@ -63,8 +63,6 @@ nav.tabs button[aria-current="page"] span{text-decoration:underline;text-underli
 .motto{font:600 1.2rem/1.4 var(--serif);margin:4px 0 0}
 .motto.empty{color:var(--muted);font-style:italic;font-size:.95rem;line-height:1.4;font-family:inherit}
 .lbl{font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
-.anti{border-left:4px solid var(--danger)} .anti .lbl{color:var(--danger)}
-.vis{border-left:4px solid var(--ok)} .vis .lbl{color:var(--ok)}
 .quest{display:flex;gap:12px;align-items:center;width:100%;padding:12px 0;min-height:52px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
 .quest:last-child{border-bottom:0}
 .chk{width:28px;height:28px;border-radius:8px;border:2px solid var(--muted);flex:none;display:grid;place-items:center}
@@ -95,7 +93,7 @@ h2.h3{font-weight:700;font-size:1rem;line-height:1.3;font-family:inherit;margin:
 a{color:var(--accent-ink)}
 .sep{height:1px;background:var(--line);margin:16px 0}
 .seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
-.seg button{flex:1;min-height:40px;border:0;border-radius:9px;background:none;color:var(--text);font-weight:600;font-size:.9rem;line-height:1;font-family:inherit;cursor:pointer}
+.seg button{flex:1;min-height:44px;border:0;border-radius:9px;background:none;color:var(--text);font-weight:600;font-size:.9rem;line-height:1;font-family:inherit;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--card);box-shadow:0 0 0 2px var(--accent-ink) inset}
 .set h2{font-weight:700;font-size:.8rem;line-height:1.3;font-family:inherit;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:24px 0 8px}
 .about{display:flex;gap:12px;align-items:center;margin-bottom:10px}
@@ -108,7 +106,7 @@ a{color:var(--accent-ink)}
 /* Hojas (ventanas) */
 #sheet[hidden]{display:none}
 .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30;display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:var(--bg);color:var(--text);width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 18px calc(18px + var(--safe-b));position:relative;animation:up .22s ease-out}
+.sheet{overscroll-behavior:contain;background:var(--bg);color:var(--text);width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 18px calc(18px + var(--safe-b));position:relative;animation:up .22s ease-out}
 .sheet h2{margin:8px 44px 8px 0}
 .grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 6px}
 .xbtn{position:absolute;top:10px;right:10px;min-width:44px;min-height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:1rem;cursor:pointer}
@@ -134,8 +132,8 @@ a{color:var(--accent-ink)}
 .steps .pill{margin:0 4px 0 0}
 .recap summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .rtext{white-space:pre-wrap;margin:0}
-.ringcard{display:flex;gap:18px;align-items:center}
-.ring{width:112px;height:112px;flex:none}
+.rfila{display:flex;gap:18px;align-items:center}
+.ring{width:96px;height:96px;flex:none}
 .rg-d{fill:none;stroke:var(--line);stroke-width:1.5}
 .rg-b{fill:none;stroke:var(--line);stroke-width:8}
 .rg-p{fill:none;stroke:var(--accent-ink);stroke-width:8;stroke-linecap:round}
@@ -180,7 +178,6 @@ body.escribiendo nav.tabs{display:none}
 /* 1.3 */
 :root[data-theme="dark"] .card:not(.now):not(.next):not(.cierre),:root[data-theme="dark"] .g{border-color:rgba(255,255,255,.07)}
 .card.now,.card.next{border:2px solid var(--accent-ink)}
-.card.anti,.card.vis{border-left:4px solid var(--danger)}
 /* 1 · «Hoy» compacto */
 .rumbo{padding:14px 16px}
 .rm{padding-left:12px}
@@ -209,3 +206,49 @@ body.escribiendo nav.tabs{display:none}
 .tbl{width:100%;border-collapse:collapse;margin:8px 0;font-size:.9rem}
 .tbl th,.tbl td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
 .tbl th{color:var(--muted);font-weight:600}
+
+/* 2.0 */
+body.con-hoja{position:fixed;left:0;right:0;width:100%;overflow:hidden}
+.mal{color:var(--danger);font-weight:600;margin:8px 0 0}
+.mal:empty{display:none}
+.aviso-dan{border:2px solid var(--danger)!important}
+/* Modo guiado: progreso, pregunta, cuadro y botones a la vista sin bajar */
+.steps.finos{margin:0}
+.steps.finos button{padding:6px 8px;display:block}
+.steps.finos button[aria-current="step"]{padding:5px 7px}
+.steps.finos b{font-size:.82rem;display:block}
+.steps.finos .bar{margin-top:3px;height:5px}
+.steps.finos .pill{padding:0 5px;font-size:.62rem}
+.steps.finos+.gtop{margin-top:2px}
+.steps.finos~.block-title{margin-top:10px}
+.steps.finos~.hint{margin:0 0 4px}
+.steps.finos~.card{margin:8px 0;padding:12px 14px}
+.steps.finos~.card.recap{padding:0 14px}
+.steps.finos~.recap[open]{padding-bottom:14px}
+.ta-big{min-height:120px}
+.ref{margin:0 0 8px}
+.ref summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:.85rem;font-weight:600;color:var(--accent-ink);text-decoration:underline}
+.ref .rtext{font-size:.9rem;border-left:3px solid var(--line);padding-left:10px;max-height:30vh;overflow:auto}
+/* «Hoy» */
+.h2-mis{margin-top:16px}
+.week .col{height:52px}
+.rvcard .hint{margin-bottom:8px}
+.pie-ed{display:flex;gap:14px;margin-top:4px}
+.pie-ed .link{padding:0;min-width:44px}
+.elige{border:1px solid var(--line);border-radius:12px;padding:6px 12px 8px;margin:14px 0 0}
+.elige legend{font-weight:700;padding:0 4px}
+.elige label{display:flex!important;gap:10px;align-items:flex-start;min-height:44px;padding:10px 0;margin:0!important;cursor:pointer}
+.elige input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--accent-ink)}
+.elige .rtext{display:block;color:var(--muted);font-size:.9rem}
+/* iPad en horizontal y ordenador: dos columnas */
+@media (min-width:900px){
+  main[data-tab="hoy"],main[data-tab="juego"]{max-width:1060px}
+  .dos{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;align-items:start}
+  .dos>*{min-width:0}
+  .dos>div>:first-child{margin-top:12px}
+  .dos.juego{grid-template-columns:minmax(300px,400px) 1fr}
+  .dos.juego>div:first-child{position:sticky;top:8px}
+}
+/* Flecha en los desplegables: sin ella no se ve que se abren */
+summary::before{content:"▸";margin-right:8px;flex:none}
+details[open]>summary::before{content:"▾"}

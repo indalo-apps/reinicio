@@ -4,6 +4,10 @@
 
 App para hacer en el móvil el protocolo de un día de Dan Koe: las preguntas de la mañana, los avisos durante el día (que se añaden al Calendario) y la síntesis de la noche. Después, «Mi juego» (anti-visión, visión, meta a 1 año, proyecto a 1 mes, palancas diarias y restricciones) y una pantalla «Hoy» con las misiones del día, racha y nota diaria. Todo se guarda solo en el móvil.
 
+**Versión 2.0**: los 35 puntos de la auditoría del 24-12-2026. Datos: lo ilegible se aparta (`reinicio.v1.danado`), dos ventanas se juntan dato a dato (`mezcla()`), «Deshacer» revierte solo su acción, revisión semanal en borrador. Racha según lo que tocaba cada día (`plan`), jefe del mes con fecha y cierre propio, segundo ciclo con elección entre lo de antes y lo nuevo, noche pendiente. Avisos sin fechas pasadas ni horas amontonadas. Modo guiado compacto, relectura en la noche, Diario editable, buscador sin tildes, «atrás» del móvil y dos columnas en el iPad en horizontal.
+
+**Versión 1.3.1**: letra de los botones y títulos.
+
 **Versión 1.3**: «Hoy» más corto (misiones justo bajo «Ahora toca», anti-visión y visión en una tarjeta) y cierre del día con la racha; círculos de «Mi juego» con estado y color propio; «Deshacer» al archivar un ciclo, cerrar un jefe, rellenar el juego o restaurar una copia; restaurar copia con vista previa (combinar o sustituir); tendencia de 12 semanas en el Diario; tipografía propia (Source Serif 4), más contraste del dorado en el modo claro y tarjetas más ligeras; la app se reparte en `app.css`, `contenido.js` y `app.js`, con la caché sellada por contenido; textos y datos importados saneados; pruebas con datos reales de las versiones 1.0 y 1.1.
 
 **Versión 1.2**: pestaña Diario con buscador, hora de inicio propia, jefe del mes con hitos y cuenta atrás, racha con día de descanso, palancas por días de la semana, mapa de círculos tocable, anillo animado, teclado sin barra, copia con «compartir», `version.json` ligero y repintado sin perder foco.
@@ -22,7 +26,7 @@ Para sacar una versión nueva: subir el número en `<meta name="app-version">` (
 npm i playwright axe-core
 node tests/prueba.js
 ```
-Sirve la carpeta en local y comprueba guardado, migración desde copias de las versiones 1.0 y 1.1 (`tests/datos`), palancas, avisos `.ics`, sin conexión y accesibilidad (axe, claro y oscuro).
+Sirve la carpeta en local y comprueba guardado, migración desde copias de las versiones 1.0 y 1.1 (`tests/datos`), palancas, avisos `.ics`, sin conexión y accesibilidad (axe, claro y oscuro). GitHub las pasa solo en cada propuesta de cambio (`.github/workflows/pruebas.yml`).
 
 ## Autores
 Carlos Moreno Otto.
