@@ -58,6 +58,8 @@ document.addEventListener("visibilitychange",()=>{
 /* ===================== SINCRONIZAR ENTRE APARATOS ===================== */
 // Lo escrito sale del aparato ya cifrado. De la clave salen dos cosas distintas: la que cifra (no sale de aquí) y la que abre
 // el servidor. El servidor guarda un documento que no puede leer. Las diferencias se juntan aquí, dato a dato, con mezcla().
+// Hasta que el Worker de servidor/ esté desplegado, la app no ofrece la sincronización. Al ponerlo en marcha: true.
+let NUBE_LISTA=false;
 const NUBE_URL="https://reinicio-nube.carlos-bd9.workers.dev",NK="reinicio.v1.nube";
 const leeNube=()=>{try{const o=JSON.parse(localStorage.getItem(NK));return o&&o.t&&o.k?o:null}catch(e){return null}};
 const ponNube=o=>{try{localStorage.setItem(NK,JSON.stringify(o));return true}catch(e){return false}};

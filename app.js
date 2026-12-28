@@ -525,7 +525,7 @@ function vAjustes(){
   <h2>Tus datos</h2>
   <div class="card filas">${copiaVieja()?`<div class="hintbox copia-vieja" role="status">⚠ Hace más de 14 días que no haces una copia. Hazla ahora${leeNube()?"":": es lo único que protege lo que has escrito"}.</div>`:""}
   ${fila('id="exp"',lblCopia(),cop)}${fila('id="exp-cif"',"Copia con contraseña","Cifrada: solo se abre con ella")}${fila('id="imp"',"Restaurar copia","Combinar o sustituir, con vista previa")}${fila('id="expTxt"',"Exportar respuestas como texto","Sin cifrar: lo lee cualquiera que tenga el archivo")}
-  ${fila('id="nube"',"Sincronizar entre aparatos",`<span data-nube-est>${nubeTexto()}</span>`)}${fila('id="cerr"',"Bloqueo al abrir",leeCerrojo()?"Activado, con PIN":"Sin activar")}
+  ${NUBE_LISTA?fila('id="nube"',"Sincronizar entre aparatos",`<span data-nube-est>${nubeTexto()}</span>`):""}${fila('id="cerr"',"Bloqueo al abrir",leeCerrojo()?"Activado, con PIN":"Sin activar")}
   ${hayResp()?fila('id="newCycle"',"Repetir el protocolo",`Archiva las respuestas y empieza en blanco${S.archive.length?` · ${S.archive.length} ${S.archive.length===1?"ciclo archivado":"ciclos archivados"}`:""}`):""}${fila('id="wipe"',"Borrar todos los datos","Antes te ofrece una copia"," danger")}
   <input type="file" id="impFile" accept=".json,application/json" hidden><p class="hint" id="persist-msg" style="margin:10px 0"></p></div>
 
@@ -635,8 +635,8 @@ document.addEventListener("keydown",e=>{
     if(e.shiftKey&&document.activeElement===f[0]){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&document.activeElement===f[f.length-1]){e.preventDefault();f[0].focus()}}
 });
 function openPrivacy(){openSheet("Privacidad",`<p>Reinicio no recoge ningún dato. No hay cuentas, ni analítica, ni publicidad, ni envío de información a nadie.</p>
-  <p>Tus respuestas, tu juego y tu registro diario se guardan <b>solo en este móvil</b>, en el almacenamiento del navegador, salvo que actives «Sincronizar entre aparatos». Si borras los datos del navegador o desinstalas la app, se pierden: usa la copia de Ajustes para conservarlos; la app te lo recuerda de vez en cuando.</p>
-  <p><b>Si activas la sincronización</b>, lo escrito sale del aparato ya cifrado con tu clave y se guarda en un servidor del autor (Cloudflare). Ni el servidor ni el autor pueden leerlo. Puedes borrarlo desde la propia ventana de sincronizar.</p>
+  <p>Tus respuestas, tu juego y tu registro diario se guardan <b>solo en este móvil</b>, en el almacenamiento del navegador${NUBE_LISTA?", salvo que actives «Sincronizar entre aparatos»":""}. Si borras los datos del navegador o desinstalas la app, se pierden: usa la copia de Ajustes para conservarlos; la app te lo recuerda de vez en cuando.</p>
+  ${NUBE_LISTA?`<p><b>Si activas la sincronización</b>, lo escrito sale del aparato ya cifrado con tu clave y se guarda en un servidor del autor (Cloudflare). Ni el servidor ni el autor pueden leerlo. Puedes borrarlo desde la propia ventana de sincronizar.</p>`:""}
   <p>El bloqueo con PIN evita que otro abra la app en tu móvil, pero no cifra lo que guarda el navegador.</p>
   <p>Los avisos del calendario se crean como un archivo que abres tú en tu móvil; la app no accede a tu calendario.</p>
   <p>Los enlaces al artículo de Dan Koe y a «Contacto y sugerencias» abren otras webs, con sus propias normas.</p>`)}
