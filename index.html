@@ -8,8 +8,10 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://reinicio-nube.carlos-bd9.workers.dev; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-xjMbsOM5RJ4DqTDh/rpF8HuRDxnzyy0uIuthUcPkKh4='; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-version" content="2.0">
+<meta name="app-version" content="3.0">
 <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e0e10" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -39,7 +41,7 @@
 <meta property="og:image:alt" content="Reinicio: icono de círculos concéntricos y el título Arregla tu vida en un día">
 <meta name="twitter:card" content="summary_large_image">
 <script>try{var p=JSON.parse(localStorage.getItem("reinicio.v1.pref"))||{};if(p.theme=="dark"||p.theme!="light"&&matchMedia("(prefers-color-scheme:dark)").matches)document.documentElement.dataset.theme="dark"}catch(e){}</script>
-<link rel="stylesheet" href="app.css?r=34d1fc70">
+<link rel="stylesheet" href="app.css?r=a7972f19">
 </head>
 <body>
 <div id="barra-act" hidden role="status">Actualizando a la versión nueva…</div>
@@ -47,9 +49,11 @@
 <main id="app" tabindex="-1"></main>
 <nav class="tabs" id="tabs" aria-label="Secciones"></nav>
 <div id="sheet" hidden></div>
+<div id="cerrojo" role="dialog" aria-modal="true" aria-label="App bloqueada" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="contenido.js?r=34d1fc70"></script>
-<script src="app.js?r=34d1fc70"></script>
+<script src="contenido.js?r=a7972f19"></script>
+<script src="nube.js?r=a7972f19"></script>
+<script src="app.js?r=a7972f19"></script>
 </body>
 </html>

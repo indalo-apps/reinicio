@@ -1,0 +1,10 @@
+# Servidor de sincronización de Reinicio. Se despliega solo desde GitHub (Workers Builds, carpeta «servidor»).
+# La base de datos D1 la crea Cloudflare en el primer despliegue.
+name = "reinicio-nube"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "reinicio-nube"
