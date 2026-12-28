@@ -1,0 +1,55 @@
+# En cada propuesta de cambio pasa todas las pruebas. Al llegar a main, además, publica la web en GitHub Pages solo si pasan:
+# si algo falla, la web sigue con la versión anterior. (Settings › Pages › Source: GitHub Actions.)
+name: Probar y publicar
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm i --no-save playwright axe-core
+      - run: npx playwright install chromium
+      - run: node tests/prueba.js
+      - name: Servidor de sincronización
+        working-directory: servidor
+        run: |
+          npm ci
+          npx wrangler dev --local --port 8787 > /tmp/w.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:8787/ && break; sleep 1; done
+          node pruebas.mjs
+  publicar:
+    needs: pruebas
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url || steps.despliegue2.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Quitar lo que no hace falta en la web
+        run: rm -rf herramientas tests servidor .github .gitignore
+      - uses: actions/upload-pages-artifact@v4
+        with: { path: . }
+      - id: despliegue
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - if: steps.despliegue.outcome == 'failure'
+        run: sleep 30
+      - id: despliegue2
+        if: steps.despliegue.outcome == 'failure'
+        uses: actions/deploy-pages@v4

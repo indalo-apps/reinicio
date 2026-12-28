@@ -252,3 +252,74 @@ body.con-hoja{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 /* Flecha en los desplegables: sin ella no se ve que se abren */
 summary::before{content:"▸";margin-right:8px;flex:none}
 details[open]>summary::before{content:"▾"}
+
+
+/* 3.0 */
+.gtop .timer{margin:0;flex-wrap:nowrap;gap:6px}
+.gtop .timer .btn{padding:8px 10px;font-size:.85rem;white-space:nowrap}
+.gtop .tchip{min-width:0;font-size:1.05rem}
+.campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:8px;align-items:end}
+.campos>div{min-width:0}
+.campos label{display:block;font-weight:600;font-size:.9rem;margin-bottom:4px}
+.horas summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;font-size:.9rem}
+.hora{display:flex;gap:12px;align-items:center;margin-bottom:8px;font-size:.85rem;color:var(--muted)}
+.hora input[type=time]{width:132px;flex:none}
+.horas .row{margin-bottom:10px}
+.plan{margin:0;padding-left:20px}
+.plan li{margin:4px 0}
+.next .row .btn{flex:1 1 140px}
+.otro{display:flex;gap:8px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.lbl+.otro{border-top:0}
+.otro>div:first-child{flex:1 1 180px}
+.otro .hint{display:block;margin:0}
+.ob{display:flex;gap:8px;flex-wrap:wrap}
+/* Calendario del mes: completo = relleno y ✓; a medias = borde grueso y cuenta */
+.cal{padding:12px 8px}
+.calt{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 4px 8px}
+.calt h2.h3{margin:0;text-align:center}
+.calt h2::first-letter{text-transform:uppercase}
+.calt .x:disabled{opacity:.4}
+.cal .hint{padding:0 8px}
+.cals,.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cals span{text-align:center;font-size:.75rem;font-weight:700;color:var(--muted)}
+.cd{min-width:0;min-height:52px;padding:4px 0;border:1px solid var(--line);border-radius:10px;background:none;color:var(--text);font-family:inherit;font-size:.75rem;line-height:1.3;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.cd b{font-size:.9rem;font-weight:600}
+.cd>span:not(.sr){min-height:1.3em;white-space:nowrap}
+.cd i{font-style:normal;margin-left:2px}
+.cd.parte{border:3px solid var(--accent-line);padding:2px 0}
+.cd.comp{background:var(--accent);color:var(--btn-ink);border-color:var(--accent-line)}
+.cd.comp b,.cd.hoy b{font-weight:800}
+.cd.hoy b{text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:2px}
+.cd:disabled{color:var(--muted);border-style:dashed;cursor:default}
+.semana ul{margin:0 0 8px;padding-left:20px}
+.semana summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.semana p{margin:6px 0}
+/* Ajustes en filas */
+.set .card>.campos{margin-bottom:0}
+.card.filas{padding-top:4px;padding-bottom:4px}
+.fila{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:9px 0;background:none;border:0;border-top:1px solid var(--line);color:var(--text);font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.filas>.fila:first-child{border-top:0}
+.fila b{display:block;font-weight:600}
+.fila small{display:block;color:var(--muted);font-size:.8rem;line-height:1.35}
+.fila i{font-style:normal;color:var(--muted);font-size:1.3rem}
+.fila.danger b{color:var(--danger)}
+input[type=password]{width:100%;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:max(16px,1rem);min-height:44px}
+.codigo{font:700 1.4rem/1.4 ui-monospace,"SF Mono",Menlo,monospace;text-align:center;letter-spacing:.06em;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px;user-select:all;-webkit-user-select:all}
+#salir{margin:8px 0}
+/* Bloqueo */
+#cerrojo[hidden]{display:none}
+#cerrojo{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;padding:calc(12vh + var(--safe-t)) 24px 24px}
+.cj{max-width:320px;margin:0 auto;text-align:center}
+.cj img{border-radius:16px}
+.cj label{display:block;font-weight:600;margin:16px 0 6px}
+.cj input{text-align:center;letter-spacing:.2em}
+.cj .btn{margin-top:12px}
+body.cerrado>#app,body.cerrado>#tabs,body.cerrado>#sheet,body.cerrado>#aviso-guardado,body.tapado>#app,body.tapado>#tabs,body.tapado>#sheet,body.tapado>#toast{visibility:hidden!important}
+/* «Hoy» en una columna: el rumbo y el jefe van antes que la racha */
+@media (max-width:899px){
+  .dos.hoy{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+  .dos.hoy>div{display:contents}
+  .dos.hoy>div>*{margin-top:0;margin-bottom:0}
+  .dos.hoy .ringcard{order:1}
+  .dos.hoy .rvcard{order:2}
+}

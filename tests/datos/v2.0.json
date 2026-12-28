@@ -1,0 +1,5 @@
+{"schema":2,"answers":{"m1":"La prisa.","m9":"El que siempre puede.","n3":"Me niego a vivir con prisa.","n4":"Construyo un estudio.","l3":"Leer\nCorrer"},"ints":{"i1":"Que quiero calma.","w2":"En el trabajo."},
+"game":{"antivision":"Una vida con prisa.","vision":"Un estudio propio.","year":"Vivir de mis apps.","month":"Publicar la app.","levers":[{"id":"lab12cd","t":"Leer","dias":[]},{"id":"lef34gh","t":"Correr","dias":[1,3,5]}],"constraints":"Dormir bien."},
+"log":{"2026-12-20":{"done":["lab12cd"],"note":"Completo.","n":1},"2026-12-21":{"done":["lab12cd"],"note":"","n":2}},"day":"2026-12-19",
+"archive":[{"date":"2026-01-10","answers":{"m1":"Ciclo anterior."},"ints":{"i0":"Una llamada."}}],"reviews":[{"date":"2026-12-22","a1":"Avancé.","a2":"El móvil.","a3":"Madrugar."}],"wake":"07:30",
+"boss":{"start":"2026-12-19","hitos":[{"id":"h1","t":"Guion","done":true}]},"bosses":[{"date":"2026-12-18","t":"Primer jefe","estado":"dejado","n":2,"hechos":1}],"gameSince":"2026-12-10","plan":[{"d":"2026-12-10","n":[1,2,1,2,1,2,1]}]}
