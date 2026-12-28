@@ -2,9 +2,11 @@
 
 © 2026 **Carlos Moreno Otto**. Todos los derechos reservados (ver [LICENSE](LICENSE)).
 
-App para hacer en el móvil el protocolo de un día de Dan Koe: las preguntas de la mañana, los avisos durante el día (que se añaden al Calendario) y la síntesis de la noche. Después, «Mi juego» (anti-visión, visión, meta a 1 año, proyecto a 1 mes, palancas diarias y restricciones) y una pantalla «Hoy» con las misiones del día, racha y nota diaria. Todo se guarda en el móvil; se puede pasar a otro con una copia.
+App para hacer en el móvil el protocolo de un día de Dan Koe: las preguntas de la mañana, los avisos durante el día (que se añaden al Calendario) y la síntesis de la noche. Después, «Mi juego» (anti-visión, visión, meta a 1 año, proyecto a 1 mes, palancas diarias y restricciones) y una pantalla «Hoy» con las misiones del día, racha y nota diaria. Todo se guarda en el móvil; si se quiere, se sincroniza cifrado entre aparatos.
 
-**Versión 3.0**: los 26 puntos del análisis del 28-12-2026. «Prepara tu día» (día, hora de inicio, avisos movibles), agenda de lo que toca arriba en «Hoy» (`agenda()`), calendario del mes para corregir días (`estadoDia()`, `abreDia()`), revisión con la semana delante, «Mi protocolo» al terminar, Ajustes en tarjetas. En `nube.js`: copia con contraseña, bloqueo con PIN y sincronización cifrada de extremo a extremo con el Worker de `servidor/` (oculta hasta desplegarlo: `NUBE_LISTA` en `nube.js`). Política de contenido (CSP) y `noindex`.
+**Versión 3.1**: sincronización en marcha (`https://reinicio-nube.carlos-bd9.workers.dev`, se despliega con Workers Builds al cambiar `main`).
+
+**Versión 3.0**: los 26 puntos del análisis del 28-12-2026. «Prepara tu día» (día, hora de inicio, avisos movibles), agenda de lo que toca arriba en «Hoy» (`agenda()`), calendario del mes para corregir días (`estadoDia()`, `abreDia()`), revisión con la semana delante, «Mi protocolo» al terminar, Ajustes en tarjetas. En `nube.js`: copia con contraseña, bloqueo con PIN y sincronización cifrada de extremo a extremo con el Worker de `servidor/`. Política de contenido (CSP) y `noindex`.
 
 **Versión 2.0**: los 35 puntos de la auditoría del 24-12-2026. Datos: lo ilegible se aparta (`reinicio.v1.danado`), dos ventanas se juntan dato a dato (`mezcla()`), «Deshacer» revierte solo su acción, revisión semanal en borrador. Racha según lo que tocaba cada día (`plan`), jefe del mes con fecha y cierre propio, segundo ciclo con elección entre lo de antes y lo nuevo, noche pendiente. Avisos sin fechas pasadas ni horas amontonadas. Modo guiado compacto, relectura en la noche, Diario editable, buscador sin tildes, «atrás» del móvil y dos columnas en el iPad en horizontal.
 
